@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FAF4E8">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="Uma carta digital poética inspirada em See You Again — feita para Emi.">
   <meta property="og:title" content="Para Emi — See You Again">
-  <meta property="og:description" content="O segredo que não cabia no papel — uma pequena carta interativa com as nossas memórias.">
+  <meta property="og:description" content="O que não coube no papel — uma pequena carta interativa com a nossa música e nossas memórias.">
   <meta property="og:type" content="website">
   <title>Para Emi — See You Again</title>
 
@@ -24,24 +25,40 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
   <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & GLOBAL BASE
+    ========================================================================= */
     :root {
-      --bg-desk: #EAE0CE;
+      interpolate-size: allow-keywords;
+
+      --bg-desk: #E7DCC8;
       --bg-paper: #FAF4E8;
       --bg-warm-sand: #F2E7D3;
-      --polaroid-frame: #FFFDF9;
+      --bg-card: #FFFDF9;
       --ink-espresso: #241C17;
-      --ink-muted: #6E5D53;
+      --ink-body: #332821;
+      --ink-muted: #5A4A41;
       --sunflower-gold: #E29D38;
-      --sunset-terracotta: #C85A32;
-      --meadow-sage: #6B7B5C;
-      --sky-pastel: #7BA0B2;
-      --hairline: rgba(36, 28, 23, 0.11);
+      --sunset-terracotta: #B84D27;
+      --sunset-terracotta-bright: #C85A32;
+      --meadow-sage: #556648;
+      --sky-pastel: #55798B;
+      --hairline: rgba(36, 28, 23, 0.12);
+      --hairline-strong: rgba(36, 28, 23, 0.2);
+
+      --target-size: 24px;
+      --shell-max: 440px;
+      --pad-x: clamp(1.125rem, 5vw, 1.75rem);
+
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
       --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+    }
+
+    @media (pointer: coarse) {
+      :root {
+        --target-size: 44px;
+      }
     }
 
     *, *::before, *::after {
@@ -51,122 +68,74 @@
     html {
       background-color: var(--bg-desk);
       color: var(--ink-espresso);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 100%;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
+      scroll-padding-top: calc(3.75rem + env(safe-area-inset-top, 0px));
+      scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html {
+        scroll-behavior: smooth;
+      }
     }
 
     body {
       margin: 0;
-      min-height: 100dvh;
+      min-block-size: 100dvh;
       background-color: var(--bg-desk);
       background-image:
-        radial-gradient(circle at 20% 20%, rgba(226, 157, 56, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(200, 90, 50, 0.10) 0%, transparent 50%);
+        radial-gradient(circle at 18% 16%, rgba(226, 157, 56, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 84%, rgba(200, 90, 50, 0.11) 0%, transparent 50%);
       display: flex;
       justify-content: center;
-      overflow-x: hidden;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body.scroll-locked {
-      overflow: hidden;
-      height: 100dvh;
+    img, svg {
+      max-inline-size: 100%;
+      display: block;
     }
 
-    /* Typography Helpers */
-    .font-serif-editorial {
-      font-family: 'Cormorant Garamond', Georgia, serif;
+    img {
+      block-size: auto;
     }
 
-    .font-handwritten {
-      font-family: 'Caveat', cursive;
+    button {
+      font: inherit;
+      color: inherit;
     }
 
-    .font-mono-archive {
-      font-family: 'JetBrains Mono', monospace;
+    h1, h2, h3 {
+      text-wrap: balance;
+      margin: 0;
     }
 
-    /* 9:16 Mobile Editorial Zine Frame */
-    .zine-shell {
-      position: relative;
-      width: 100%;
-      max-width: 440px;
-      min-height: 100dvh;
-      background-color: var(--bg-paper);
-      box-shadow:
-        0 24px 60px -15px rgba(36, 28, 23, 0.16),
-        0 0 0 1px rgba(36, 28, 23, 0.06);
-      overflow-x: clip;
+    p {
+      text-wrap: pretty;
+      margin: 0;
     }
 
-    @media (max-width: 460px) {
-      body {
-        background-color: var(--bg-paper);
-        background-image: none;
-      }
-      .zine-shell {
-        max-width: 100%;
-        box-shadow: none;
-      }
+    :where(a, code) {
+      overflow-wrap: anywhere;
     }
 
-    /* Tactile Film & Paper Grain Overlay */
-    .paper-grain-overlay {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 9999;
-      opacity: 0.042;
-      mix-blend-mode: multiply;
+    /* Minimum interactive target sizes (WCAG 2.5.5 / 2.5.8) */
+    :where(button, [role="button"], summary, input[type="range"]) {
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
     }
 
-    /* Top Reading Progress Bar */
-    .scroll-progress-track {
-      position: fixed;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 440px;
-      height: 2.5px;
-      z-index: 45;
-      background: rgba(36, 28, 23, 0.06);
-      pointer-events: none;
-    }
-
-    .scroll-progress-fill {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--sunflower-gold), var(--sunset-terracotta));
-      transform-origin: left center;
-      transform: scaleX(0);
-      will-change: transform;
-    }
-
-    /* Ambient Golden Hour Sunbeam */
-    .ambient-sunbeam {
-      position: fixed;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 440px;
-      height: 100dvh;
-      pointer-events: none;
-      z-index: 1;
-      background:
-        radial-gradient(ellipse 85% 55% at 50% var(--beam-y, 22%), rgba(226, 157, 56, var(--beam-alpha, 0.13)) 0%, rgba(200, 90, 50, 0.05) 45%, transparent 75%);
-      transition: opacity 0.6s var(--ease-out-expo);
-    }
-
-    /* Accessibility: Focus Styles & Visually Hidden */
+    /* Focus visibility (WCAG 1.4.11 / 2.4.7) */
     :where(a, button, summary, input, [tabindex]):focus-visible {
       outline: 2px solid var(--sunset-terracotta);
       outline-offset: 3px;
-      border-radius: 4px;
+      border-radius: 6px;
     }
 
     .visually-hidden:where(:not(:focus-within, :active)) {
@@ -181,427 +150,1378 @@
       white-space: nowrap !important;
     }
 
-    /* Minimum Comfortable Touch Target on Mobile */
-    .touch-target {
-      min-height: 44px;
-      min-width: 44px;
+    /* Typography Utility Families */
+    .font-serif {
+      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
     }
 
-    /* Ato 0: Lockscreen / Envelope Curtain */
-    .lockscreen-curtain {
+    .font-hand {
+      font-family: 'Caveat', cursive;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .accent-italic {
+      font-style: italic;
+      color: var(--sunset-terracotta);
+    }
+
+    /* =========================================================================
+       2. EDITORIAL SHELL & ZERO-COST PAPER TEXTURE
+    ========================================================================= */
+    .zine-shell {
+      position: relative;
+      inline-size: 100%;
+      max-inline-size: var(--shell-max);
+      min-block-size: 100dvh;
+      background-color: var(--bg-paper);
+      box-shadow:
+        0 24px 60px -15px rgba(36, 28, 23, 0.16),
+        0 0 0 1px rgba(36, 28, 23, 0.07);
+      container: zine / inline-size;
+      isolation: isolate;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        background-color: var(--bg-paper);
+        background-image: none;
+      }
+      .zine-shell {
+        max-inline-size: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* Lightweight static tileable grain (zero live SVG filter overhead on mobile) */
+    .paper-grain {
       position: fixed;
-      top: 0;
-      left: 50%;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 128px 128px;
+    }
+
+    /* Subtle Ambient Golden Hour Glow */
+    .ambient-sunbeam {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline-start: 50%;
       transform: translateX(-50%);
-      width: 100%;
-      max-width: 440px;
-      height: 100dvh;
-      z-index: 60;
+      inline-size: 100%;
+      max-inline-size: var(--shell-max);
+      block-size: 100dvh;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(
+        ellipse 90% 52% at 50% var(--beam-y, 20%),
+        rgba(226, 157, 56, var(--beam-alpha, 0.13)) 0%,
+        rgba(200, 90, 50, 0.045) 45%,
+        transparent 75%
+      );
+      transition: opacity 0.6s var(--ease-out-expo);
+    }
+
+    /* Floating Golden Pollen Canvas */
+    #pollen-canvas {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      inline-size: 100%;
+      max-inline-size: var(--shell-max);
+      block-size: 100dvh;
+      pointer-events: none;
+      z-index: 55;
+    }
+
+    /* =========================================================================
+       3. ATO 0: ENVELOPE LOCKSCREEN (SCROLL-SAFE FOR ALL MOBILE HEIGHTS)
+    ========================================================================= */
+    .lockscreen {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      inline-size: 100%;
+      max-inline-size: var(--shell-max);
+      block-size: 100dvh;
+      z-index: 70;
       background-color: var(--bg-paper);
       background-image:
-        radial-gradient(circle at 80% 15%, rgba(226, 157, 56, 0.22) 0%, transparent 48%),
-        radial-gradient(circle at 15% 85%, rgba(123, 160, 178, 0.16) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, rgba(200, 90, 50, 0.06) 0%, transparent 70%);
+        radial-gradient(circle at 82% 14%, rgba(226, 157, 56, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 14% 86%, rgba(123, 160, 178, 0.16) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(200, 90, 50, 0.05) 0%, transparent 72%);
+      padding-block-start: max(0.875rem, env(safe-area-inset-top, 0px));
+      padding-block-end: max(1rem, env(safe-area-inset-bottom, 0px));
+      padding-inline: max(0.875rem, env(safe-area-inset-left, 0px)) max(0.875rem, env(safe-area-inset-right, 0px));
       display: flex;
       flex-direction: column;
-      padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
       clip-path: inset(0 0 0 0);
-      will-change: clip-path, opacity;
     }
 
-    .lockscreen-curtain[hidden] {
+    .lockscreen[hidden] {
       display: none;
     }
 
-    .lockscreen-inner-frame {
+    .lockscreen-frame {
       position: relative;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border: 1px solid rgba(36, 28, 23, 0.11);
-      padding: 16px 18px 18px;
-      background: rgba(255, 253, 249, 0.28);
+      gap: clamp(0.85rem, 2.4dvh, 1.5rem);
+      border: 1px solid var(--hairline);
+      border-radius: 0.75rem;
+      padding: clamp(0.95rem, 3.2vw, 1.35rem);
+      background: rgba(255, 253, 249, 0.42);
     }
 
-    /* Floating Minimal Audio Header */
-    .sticky-header-wrap {
-      position: fixed;
-      top: max(12px, env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 412px;
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      transition: opacity 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
-    }
-
-    .sticky-header-wrap.is-hidden {
-      opacity: 0;
+    .crop-mark {
+      position: absolute;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6875rem;
+      line-height: 1;
+      color: rgba(90, 74, 65, 0.55);
       pointer-events: none;
-      transform: translate(-50%, -14px);
+      user-select: none;
     }
+    .crop-tl { top: 0.45rem; left: 0.5rem; }
+    .crop-tr { top: 0.45rem; right: 0.5rem; }
+    .crop-bl { bottom: 0.45rem; left: 0.5rem; }
+    .crop-br { bottom: 0.45rem; right: 0.5rem; }
 
-    .sticky-sound-bar {
-      width: 100%;
+    .lock-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 6px 10px 6px 8px;
+      gap: 0.75rem;
+      padding-block: 0.25rem 0.75rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .meta-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .meta-accent {
+      color: var(--sunset-terracotta);
+    }
+
+    .meta-sage {
+      color: var(--meadow-sage);
+    }
+
+    .lock-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-block: auto;
+      padding-inline: 0.25rem;
+    }
+
+    .emblem-wrap {
+      position: relative;
+      inline-size: clamp(5.25rem, 23vw, 6.75rem);
+      block-size: clamp(5.25rem, 23vw, 6.75rem);
+      margin-block-end: clamp(0.75rem, 2.2dvh, 1.25rem);
+      display: grid;
+      place-items: center;
+    }
+
+    .lock-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.85rem, 1.25rem + 3.2vw, 2.35rem);
+      line-height: 1.08;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink-espresso);
+      margin-block: 0.45rem 0.75rem;
+    }
+
+    .lock-subtitle {
+      font-size: clamp(0.9375rem, 0.88rem + 0.35vw, 1rem);
+      line-height: 1.55;
+      color: var(--ink-muted);
+      max-inline-size: 30ch;
+    }
+
+    .lock-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+      padding-block-start: 0.25rem;
+    }
+
+    .track-badge {
+      inline-size: 100%;
+      max-inline-size: 21rem;
+      padding: 0.625rem 0.9rem;
+      border-radius: 0.875rem;
+      background: rgba(242, 231, 211, 0.85);
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .track-badge-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-inline-size: 0;
+    }
+
+    .track-dot {
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border-radius: 50%;
+      background: var(--sunflower-gold);
+      flex-shrink: 0;
+    }
+
+    .track-badge-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--ink-espresso);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-badge-artist {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      inline-size: 100%;
+      max-inline-size: 21rem;
+      min-block-size: 3.125rem;
+      padding: 0.8rem 1.35rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--ink-espresso);
+      color: var(--bg-paper);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 12px 26px -10px rgba(36, 28, 23, 0.42);
+      transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
+      touch-action: manipulation;
+    }
+
+    .btn-primary:hover {
+      background: #332720;
+      box-shadow: 0 14px 30px -10px rgba(36, 28, 23, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost-link {
+      border: 0;
+      background: transparent;
+      padding: 0.5rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-decoration: underline;
+      text-decoration-color: rgba(90, 74, 65, 0.45);
+      text-underline-offset: 4px;
+      cursor: pointer;
+      transition: color 150ms ease-out;
+      touch-action: manipulation;
+    }
+
+    .btn-ghost-link:hover {
+      color: var(--ink-espresso);
+    }
+
+    /* =========================================================================
+       4. TOP READING PROGRESS & COMPACT CHAPTER HEADER
+    ========================================================================= */
+    .top-chrome {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      inline-size: 100%;
+      max-inline-size: var(--shell-max);
+      z-index: 45;
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease-out-expo), transform 0.45s var(--ease-out-expo);
+    }
+
+    .top-chrome.is-hidden {
+      opacity: 0;
+      transform: translate(-50%, -12px);
+    }
+
+    .scroll-progress-track {
+      inline-size: 100%;
+      block-size: 3px;
+      background: rgba(36, 28, 23, 0.07);
+    }
+
+    .scroll-progress-fill {
+      inline-size: 100%;
+      block-size: 100%;
+      background: linear-gradient(90deg, var(--sunflower-gold), var(--sunset-terracotta-bright));
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .chapter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-block-start: max(0.55rem, env(safe-area-inset-top, 0px));
+      padding-inline: var(--pad-x);
+    }
+
+    .chapter-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
       background: rgba(250, 244, 232, 0.88);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(36, 28, 23, 0.1);
-      border-radius: 999px;
-      box-shadow: 0 8px 24px -8px rgba(36, 28, 23, 0.12);
+      border: 1px solid var(--hairline);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      box-shadow: 0 4px 14px -6px rgba(36, 28, 23, 0.12);
     }
 
-    .lyric-whisper-pill {
-      padding: 3px 12px;
+    .chapter-dot {
+      inline-size: 0.45rem;
+      block-size: 0.45rem;
+      border-radius: 50%;
+      background: var(--sunset-terracotta-bright);
+    }
+
+    /* =========================================================================
+       5. BOTTOM FLOATING THUMB-ZONE AUDIO DOCK
+    ========================================================================= */
+    .audio-dock-wrap {
+      position: fixed;
+      inset-block-end: 0;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      inline-size: 100%;
+      max-inline-size: var(--shell-max);
+      z-index: 48;
+      padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px));
+      padding-block-end: max(0.75rem, env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      pointer-events: none;
+      transition: opacity 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
+    }
+
+    .audio-dock-wrap.is-hidden {
+      opacity: 0;
+      transform: translate(-50%, 1.25rem);
+    }
+
+    .lyric-whisper {
+      padding: 0.3rem 0.85rem;
       border-radius: 999px;
-      background: rgba(242, 231, 211, 0.85);
-      border: 1px solid rgba(36, 28, 23, 0.08);
+      background: rgba(242, 231, 211, 0.94);
+      border: 1px solid rgba(36, 28, 23, 0.1);
+      box-shadow: 0 6px 18px -8px rgba(36, 28, 23, 0.18);
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
-      font-size: 13px;
-      color: var(--ink-muted);
-      opacity: 0;
-      transform: translateY(-4px);
-      transition: opacity 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
-      pointer-events: none;
+      font-size: 0.9375rem;
+      line-height: 1.3;
+      color: var(--ink-espresso);
       text-align: center;
-      max-width: 92%;
+      max-inline-size: 94%;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.45s var(--ease-out-expo), transform 0.45s var(--ease-out-expo);
+      pointer-events: none;
     }
 
-    .lyric-whisper-pill.is-visible {
+    .lyric-whisper.is-visible {
       opacity: 1;
       transform: translateY(0);
     }
 
-    /* Vinyl Disc Spin */
+    .audio-dock {
+      pointer-events: auto;
+      position: relative;
+      inline-size: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.4rem 0.5rem 0.45rem 0.45rem;
+      background: rgba(250, 244, 232, 0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(36, 28, 23, 0.13);
+      border-radius: 999px;
+      box-shadow:
+        0 12px 32px -10px rgba(36, 28, 23, 0.24),
+        0 2px 6px -2px rgba(36, 28, 23, 0.08);
+      overflow: hidden;
+    }
+
+    .audio-track-progress {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline: 1rem;
+      block-size: 2px;
+      background: rgba(36, 28, 23, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .audio-track-progress-fill {
+      inline-size: 100%;
+      block-size: 100%;
+      background: linear-gradient(90deg, var(--sunflower-gold), var(--sunset-terracotta-bright));
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .btn-audio-toggle {
+      flex: 1;
+      min-inline-size: 0;
+      border: 0;
+      background: transparent;
+      padding: 0.2rem 0.45rem 0.2rem 0.2rem;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 140ms ease-out;
+      touch-action: manipulation;
+    }
+
+    .btn-audio-toggle:active {
+      transform: scale(0.97);
+    }
+
+    .vinyl-badge {
+      position: relative;
+      inline-size: 2.35rem;
+      block-size: 2.35rem;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #E29D38 0 24%, #FAF4E8 24% 28%, #241C17 28% 100%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
     @keyframes vinyl-spin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
 
-    .vinyl-disc {
-      animation: vinyl-spin 12s linear infinite;
+    .vinyl-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(250, 244, 232, 0.28);
+      animation: vinyl-spin 11s linear infinite;
       animation-play-state: paused;
     }
 
-    .vinyl-disc.is-playing {
-      @media (prefers-reduced-motion: no-preference) {
+    @media (prefers-reduced-motion: no-preference) {
+      .is-playing .vinyl-ring {
         animation-play-state: running;
       }
     }
 
-    /* Equalizer Bars */
+    .vinyl-icon {
+      position: relative;
+      z-index: 2;
+      inline-size: 0.85rem;
+      block-size: 0.85rem;
+      color: var(--ink-espresso);
+    }
+
+    .audio-meta {
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+      gap: 0.1rem;
+    }
+
+    .audio-artist {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .audio-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-espresso);
+      line-height: 1.15;
+    }
+
+    .audio-title-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     @keyframes eq-pulse {
-      0%, 100% { transform: scaleY(0.35); }
+      0%, 100% { transform: scaleY(0.32); }
       50% { transform: scaleY(1); }
+    }
+
+    .eq-bars {
+      inline-size: 0.85rem;
+      block-size: 0.85rem;
+      color: var(--sunset-terracotta-bright);
+      flex-shrink: 0;
     }
 
     .eq-bar {
       transform-origin: bottom center;
-      transform: scaleY(0.35);
+      transform: scaleY(0.32);
     }
 
-    .is-playing .eq-bar {
-      @media (prefers-reduced-motion: no-preference) {
-        animation: eq-pulse 1.1s ease-in-out infinite;
+    @media (prefers-reduced-motion: no-preference) {
+      .is-playing .eq-bar {
+        animation: eq-pulse 1.05s ease-in-out infinite;
       }
+      .is-playing .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+      .is-playing .eq-bar:nth-child(3) { animation-delay: 0.42s; }
     }
 
-    .is-playing .eq-bar:nth-child(2) { animation-delay: 0.22s; }
-    .is-playing .eq-bar:nth-child(3) { animation-delay: 0.45s; }
-
-    /* Native Dialog for Spotify Sheet */
-    dialog.spotify-sheet {
-      margin: auto;
-      width: calc(100% - 28px);
-      max-width: 400px;
-      padding: 20px;
+    .btn-spotify {
+      flex-shrink: 0;
+      min-block-size: 2.5rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
       border: 1px solid rgba(36, 28, 23, 0.14);
-      border-radius: 20px;
-      background-color: var(--bg-paper);
+      background: var(--bg-warm-sand);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       color: var(--ink-espresso);
-      box-shadow: 0 28px 60px -12px rgba(36, 28, 23, 0.28);
-      opacity: 0;
-      transform: translateY(14px) scale(0.98);
-      transition:
-        opacity 0.35s var(--ease-out-expo),
-        transform 0.35s var(--ease-out-expo),
-        display 0.35s,
-        overlay 0.35s;
-      transition-behavior: allow-discrete;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      transition: background-color 150ms ease-out, transform 140ms ease-out;
+      touch-action: manipulation;
     }
 
-    dialog.spotify-sheet[open] {
-      opacity: 1;
-      transform: translateY(0) scale(1);
+    .btn-spotify:hover {
+      background: rgba(226, 157, 56, 0.28);
     }
 
-    @starting-style {
-      dialog.spotify-sheet[open] {
-        opacity: 0;
-        transform: translateY(14px) scale(0.98);
+    .btn-spotify:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================================
+       6. MAIN CONTENT & SECTION RHYTHM
+    ========================================================================= */
+    .carta-main {
+      position: relative;
+      z-index: 10;
+      padding-block-end: calc(6.75rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Subtle left margin thread (never cramps text) */
+    .golden-thread {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0.45rem;
+      inline-size: 0.75rem;
+      z-index: 0;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .carta-section {
+      position: relative;
+      padding-block: clamp(3.25rem, 8dvh, 4.75rem);
+      padding-inline: var(--pad-x);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .carta-section--hero {
+      padding-block-start: calc(clamp(4.5rem, 11dvh, 6rem) + env(safe-area-inset-top, 0px));
+    }
+
+    .carta-section--deferred {
+      content-visibility: auto;
+      contain-intrinsic-size: auto none auto 540px;
+    }
+
+    .carta-section--footer {
+      border-bottom: 0;
+      padding-block-end: 2rem;
+    }
+
+    .section-eyebrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-end: 1.5rem;
+    }
+
+    .epigraph {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.2rem, 1rem + 1vw, 1.375rem);
+      color: var(--sunset-terracotta);
+      margin-block-end: 1rem;
+    }
+
+    .section-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.9rem, 1.35rem + 2.8vw, 2.35rem);
+      line-height: 1.1;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--ink-espresso);
+      margin-block-end: 1.35rem;
+    }
+
+    .section-subheading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.65rem, 1.25rem + 2vw, 2rem);
+      line-height: 1.12;
+      font-weight: 500;
+      color: var(--ink-espresso);
+      margin-block-end: 1rem;
+    }
+
+    .prose-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      font-size: clamp(1rem, 0.96rem + 0.25vw, 1.0625rem);
+      line-height: 1.76;
+      color: var(--ink-body);
+    }
+
+    .scroll-cue {
+      margin-block-start: 2.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .scroll-cue-line {
+      inline-size: 2rem;
+      block-size: 1px;
+      background: rgba(200, 90, 50, 0.55);
+    }
+
+    /* =========================================================================
+       7. ATO II: INTERTWINING PATHS & 20/20 VISION OPTICAL LENS
+    ========================================================================= */
+    .paths-stage {
+      position: relative;
+      margin-block: 1.25rem 1.75rem;
+      padding-block: 0.5rem;
+    }
+
+    .paths-captions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin-block-start: -0.75rem;
+    }
+
+    .paths-caption {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.25rem, 1.05rem + 1vw, 1.4rem);
+      line-height: 1.2;
+      color: var(--ink-muted);
+    }
+
+    .paths-caption--right {
+      text-align: right;
+    }
+
+    /* 20/20 Vision Optical Card */
+    .vision-wrap {
+      margin-block-start: 2.75rem;
+      padding-block-start: 2.25rem;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .vision-box {
+      position: relative;
+      background: linear-gradient(155deg, rgba(255, 253, 249, 0.92), rgba(242, 231, 211, 0.65));
+      border: 1px solid var(--hairline);
+      border-radius: 1.25rem;
+      padding: clamp(1.25rem, 4.5vw, 1.65rem);
+      box-shadow: 0 12px 32px -16px rgba(36, 28, 23, 0.14);
+      transition: box-shadow 0.7s var(--ease-out-expo), border-color 0.7s var(--ease-out-expo);
+    }
+
+    .vision-box.is-focused {
+      border-color: rgba(226, 157, 56, 0.7);
+      box-shadow:
+        0 0 0 1px rgba(226, 157, 56, 0.25),
+        0 18px 46px -14px rgba(226, 157, 56, 0.42),
+        inset 0 0 38px rgba(226, 157, 56, 0.14);
+    }
+
+    .vision-aperture-stage {
+      position: relative;
+      inline-size: 100%;
+      max-inline-size: 19.5rem;
+      margin-inline: auto;
+      margin-block-end: 1.25rem;
+      display: grid;
+      place-items: center;
+      padding: 0.45rem;
+    }
+
+    .vision-reticle-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 1px dashed rgba(200, 90, 50, 0.38);
+      pointer-events: none;
+      transition: transform 0.25s ease-out, border-color 0.4s ease;
+    }
+
+    .vision-box.is-focused .vision-reticle-ring {
+      border-color: rgba(226, 157, 56, 0.85);
+    }
+
+    .vision-eye-lens {
+      position: relative;
+      inline-size: 100%;
+      aspect-ratio: 16 / 8.4;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid rgba(200, 90, 50, 0.42);
+      box-shadow: 0 12px 28px -10px rgba(36, 28, 23, 0.26);
+      background-color: var(--bg-warm-sand);
+    }
+
+    .vision-eye-img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      object-position: center 54%;
+      transform: scale(1.04);
+      filter: blur(var(--vision-blur, 4.2px)) brightness(var(--vision-bright, 0.94)) saturate(1.06);
+      transition: filter 0.22s ease-out, transform 0.55s var(--ease-out-expo);
+    }
+
+    .vision-box.is-focused .vision-eye-img {
+      transform: scale(1.0);
+    }
+
+    .vision-verse-card {
+      padding: 1rem 1.1rem;
+      border-radius: 0.875rem;
+      background: rgba(250, 244, 232, 0.9);
+      border: 1px solid rgba(226, 157, 56, 0.34);
+      margin-block: 1.15rem;
+    }
+
+    .vision-hidden-verse {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.25rem, 1.05rem + 1vw, 1.42rem);
+      line-height: 1.38;
+      color: var(--ink-espresso);
+      filter: blur(var(--vision-blur, 4.2px));
+      opacity: var(--vision-opacity, 0.56);
+      transition: filter 0.25s ease-out, opacity 0.25s ease-out;
+    }
+
+    /* Brand-Consistent Native Range Slider (per Modern Web Guidance `slider`) */
+    .slider-block {
+      margin-block-end: 0.75rem;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-block-end: 0.15rem;
+    }
+
+    .optical-slider {
+      --slider-track-size: 0.4rem;
+      --slider-thumb-size: 1.625rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: rgba(90, 74, 65, 0.26);
+      --slider-fill-color: var(--sunset-terracotta-bright);
+      --slider-thumb-color: var(--sunset-terracotta-bright);
+      --slider-direction: to right;
+
+      --attr-min: attr(min type(<number>), 0);
+      --attr-max: attr(max type(<number>), 100);
+      --control-value: attr(value type(<number>), 25);
+      --slider-progress: calc(progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%);
+
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: 100%;
+      block-size: 2.75rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    @supports not (opacity: progress(1, 0, 100)) {
+      .optical-slider {
+        --slider-progress: calc(
+          (var(--control-value) - var(--attr-min)) /
+          (var(--attr-max) - var(--attr-min)) * 100%
+        );
       }
     }
 
-    dialog.spotify-sheet::backdrop {
-      background: rgba(36, 28, 23, 0.42);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+    .optical-slider::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(
+        var(--slider-direction),
+        var(--slider-fill-color) var(--slider-progress),
+        var(--slider-track-color) var(--slider-progress)
+      );
     }
 
-    /* Polaroid 3D Flip Cards + Isolated Tilt Wrapper */
-    .polaroid-stage {
+    .optical-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+      border: 3px solid var(--bg-card);
+      box-shadow: 0 3px 10px rgba(36, 28, 23, 0.28);
+      transition: transform 140ms ease-out;
+    }
+
+    .optical-slider:active::-webkit-slider-thumb {
+      transform: scale(1.1);
+    }
+
+    .optical-slider::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+
+    .optical-slider::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+
+    .optical-slider::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+      border: 3px solid var(--bg-card);
+      box-shadow: 0 3px 10px rgba(36, 28, 23, 0.28);
+    }
+
+    .optical-slider:focus-visible {
+      outline: 2px solid var(--sunset-terracotta);
+      outline-offset: 4px;
+    }
+
+    .btn-outline-warm {
+      inline-size: 100%;
+      min-block-size: 3rem;
+      padding: 0.7rem 1.25rem;
+      border-radius: 999px;
+      border: 1.5px solid rgba(184, 77, 39, 0.5);
+      background: var(--bg-paper);
+      color: var(--ink-espresso);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      transition: background-color 150ms ease-out, transform 140ms ease-out, border-color 150ms ease-out;
+      touch-action: manipulation;
+    }
+
+    .btn-outline-warm:hover {
+      background: rgba(226, 157, 56, 0.2);
+      border-color: var(--sunset-terracotta);
+    }
+
+    .btn-outline-warm:active {
+      transform: scale(0.97);
+    }
+
+    /* =========================================================================
+       8. ATO III: SWIPEABLE 3D POLAROID CAROUSEL (NATIVE SCROLL SNAP)
+    ========================================================================= */
+    .polaroid-section {
+      padding-inline: 0;
+    }
+
+    .polaroid-header {
+      padding-inline: var(--pad-x);
+      margin-block-end: 1.25rem;
+    }
+
+    .polaroid-hint-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-start: 0.85rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: 0.75rem;
+      background: rgba(242, 231, 211, 0.72);
+      border: 1px solid var(--hairline);
+    }
+
+    .polaroid-carousel {
+      position: relative;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      padding-block: 1.35rem 1.75rem;
+      padding-inline: clamp(1.35rem, 8vw, 2.25rem);
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .carousel-track {
+        scroll-behavior: smooth;
+      }
+    }
+
+    .polaroid-slide {
+      flex: 0 0 84%;
+      scroll-snap-align: center;
       perspective: 1200px;
+      position: relative;
+    }
+
+    @container zine (inline-size < 360px) {
+      .polaroid-slide {
+        flex: 0 0 88%;
+      }
     }
 
     .polaroid-tilt {
       position: relative;
       transform: rotate(var(--tilt, 0deg)) scale(1);
-      transition: transform 0.8s var(--ease-out-expo);
-      will-change: transform;
+      transition: transform 0.65s var(--ease-out-expo);
     }
 
     .polaroid-tilt.is-flipped {
-      transform: rotate(0deg) scale(1.02);
+      transform: rotate(0deg) scale(1.015);
     }
 
-    .polaroid-card-btn {
+    .washi-tape {
+      position: absolute;
+      inset-block-start: -0.65rem;
+      inset-inline-start: 50%;
+      transform: translateX(-50%) rotate(var(--tape-rot, -2deg));
+      inline-size: 5.25rem;
+      block-size: 1.35rem;
+      z-index: 4;
+      opacity: 0.88;
+      pointer-events: none;
+      clip-path: polygon(2% 0%, 98% 4%, 100% 94%, 95% 100%, 4% 96%, 0% 8%);
+      box-shadow: 0 2px 5px rgba(36, 28, 23, 0.1);
+    }
+
+    .washi-gold {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(226, 157, 56, 0.56),
+        rgba(226, 157, 56, 0.56) 6px,
+        rgba(240, 187, 102, 0.44) 6px,
+        rgba(240, 187, 102, 0.44) 12px
+      );
+    }
+    .washi-sage {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(85, 102, 72, 0.56),
+        rgba(85, 102, 72, 0.56) 6px,
+        rgba(125, 141, 109, 0.44) 6px,
+        rgba(125, 141, 109, 0.44) 12px
+      );
+    }
+    .washi-sky { background: rgba(85, 121, 139, 0.5); }
+    .washi-terracotta { background: rgba(184, 77, 39, 0.48); }
+    .washi-blush {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(200, 90, 50, 0.42),
+        rgba(200, 90, 50, 0.42) 6px,
+        rgba(226, 157, 56, 0.42) 6px,
+        rgba(226, 157, 56, 0.42) 12px
+      );
+    }
+
+    .polaroid-btn {
       position: relative;
       display: block;
-      width: 100%;
+      inline-size: 100%;
       padding: 0;
       border: 0;
       background: transparent;
       text-align: left;
       cursor: pointer;
       transform-style: preserve-3d;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: pan-y;
+      touch-action: manipulation;
     }
 
     .polaroid-inner {
       position: relative;
-      width: 100%;
+      inline-size: 100%;
       transform-style: preserve-3d;
-      transition: transform 0.85s var(--ease-out-expo);
-      will-change: transform;
+      transition: transform 0.78s var(--ease-out-expo);
     }
 
-    .polaroid-card-btn[aria-pressed="true"] .polaroid-inner {
+    .polaroid-btn[aria-pressed="true"] .polaroid-inner {
       transform: rotateY(180deg);
     }
 
     .polaroid-face {
-      width: 100%;
+      inline-size: 100%;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      border-radius: 3px;
+      border-radius: 0.35rem;
       box-shadow:
-        0 14px 32px -8px rgba(36, 28, 23, 0.14),
-        0 3px 8px -2px rgba(36, 28, 23, 0.06),
-        0 0 0 1px rgba(36, 28, 23, 0.07);
+        0 14px 32px -10px rgba(36, 28, 23, 0.18),
+        0 3px 8px -2px rgba(36, 28, 23, 0.08),
+        0 0 0 1px rgba(36, 28, 23, 0.08);
     }
 
     .polaroid-front {
-      background-color: var(--polaroid-frame);
-      padding: 13px 13px 20px;
+      background: var(--bg-card);
+      padding: 0.8rem 0.8rem 1.25rem;
+      transform: translateZ(1px);
     }
 
+    .polaroid-photo-box {
+      inline-size: 100%;
+      aspect-ratio: 4 / 4.35;
+      overflow: hidden;
+      border-radius: 0.15rem;
+      background: var(--bg-desk);
+      position: relative;
+    }
+
+    .polaroid-photo {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      filter: sepia(0.05) contrast(1.03) saturate(1.05);
+    }
+
+    .polaroid-caption-block {
+      padding-block-start: 0.85rem;
+      padding-inline: 0.2rem;
+    }
+
+    .polaroid-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-block-end: 0.25rem;
+    }
+
+    .polaroid-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .polaroid-flip-cue {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      color: var(--sunset-terracotta);
+    }
+
+    .polaroid-hand-title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.5rem, 1.25rem + 1.2vw, 1.75rem);
+      line-height: 1.15;
+      color: var(--ink-espresso);
+    }
+
+    /* Polaroid Back (iOS-safe, zero clipped text) */
     .polaroid-back {
       position: absolute;
       inset: 0;
       background-color: var(--bg-warm-sand);
-      background-image:
-        repeating-linear-gradient(
-          to bottom,
-          transparent 0px,
-          transparent 29px,
-          rgba(110, 93, 83, 0.12) 30px
-        );
-      transform: rotateY(180deg);
-      padding: 20px 18px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 29px,
+        rgba(90, 74, 65, 0.13) 30px
+      );
+      transform: rotateY(180deg) translateZ(1px);
+      padding: 1.25rem 1.15rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      overflow-y: auto;
+      gap: 0.75rem;
     }
 
-    /* Washi Tape */
-    .washi-tape {
-      position: absolute;
-      top: -11px;
-      left: 50%;
-      transform: translateX(-50%) rotate(var(--tape-rot, -2deg));
-      width: 84px;
-      height: 22px;
-      z-index: 4;
-      opacity: 0.86;
-      pointer-events: none;
-      clip-path: polygon(2% 0%, 98% 4%, 100% 94%, 95% 100%, 4% 96%, 0% 8%);
-      box-shadow: 0 2px 4px rgba(36, 28, 23, 0.08);
+    .polaroid-back-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(36, 28, 23, 0.14);
+      padding-block-end: 0.55rem;
     }
 
-    .washi-sage {
-      background: repeating-linear-gradient(
-        45deg,
-        rgba(107, 123, 92, 0.55),
-        rgba(107, 123, 92, 0.55) 6px,
-        rgba(125, 141, 109, 0.42) 6px,
-        rgba(125, 141, 109, 0.42) 12px
-      );
+    .polaroid-back-note {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.38rem, 1.15rem + 1.1vw, 1.6rem);
+      line-height: 1.28;
+      color: var(--ink-espresso);
+      margin-block: auto;
     }
 
-    .washi-gold {
-      background: repeating-linear-gradient(
-        -45deg,
-        rgba(226, 157, 56, 0.52),
-        rgba(226, 157, 56, 0.52) 6px,
-        rgba(240, 187, 102, 0.42) 6px,
-        rgba(240, 187, 102, 0.42) 12px
-      );
+    .polaroid-back-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(36, 28, 23, 0.12);
+      padding-block-start: 0.55rem;
     }
 
-    .washi-terracotta {
-      background: rgba(200, 90, 50, 0.42);
+    /* Carousel Navigation Controls & Markers */
+    .carousel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-inline: var(--pad-x);
+      margin-block-start: 0.25rem;
     }
 
-    .washi-sky {
-      background: rgba(123, 160, 178, 0.48);
+    .carousel-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
-    /* Analog Photo Filter */
-    .analog-photo {
-      filter: sepia(0.06) contrast(1.03) saturate(1.05);
-      transition: filter 0.6s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
-    }
-
-    .polaroid-card-btn:hover .analog-photo,
-    .polaroid-card-btn:active .analog-photo {
-      filter: sepia(0.02) contrast(1.05) saturate(1.08);
-    }
-
-    /* 20/20 Vision Optical Glow Box & Lens */
-    .vision-reticle-box {
-      position: relative;
-      background: linear-gradient(155deg, rgba(255, 253, 249, 0.86), rgba(242, 231, 211, 0.58));
-      border: 1px solid rgba(36, 28, 23, 0.12);
-      transition: box-shadow 0.8s var(--ease-out-expo), border-color 0.8s var(--ease-out-expo);
-    }
-
-    .vision-reticle-box.is-focused {
-      border-color: rgba(226, 157, 56, 0.6);
-      box-shadow:
-        0 0 0 1px rgba(226, 157, 56, 0.22),
-        0 18px 50px -12px rgba(226, 157, 56, 0.36),
-        inset 0 0 42px rgba(226, 157, 56, 0.14);
-    }
-
-    .vision-eye-lens {
-      position: relative;
-      width: 148px;
-      height: 104px;
-      margin: 0 auto 18px;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1.5px solid rgba(200, 90, 50, 0.38);
-      box-shadow: 0 10px 26px -8px rgba(226, 157, 56, 0.35);
-      background-color: var(--bg-warm-sand);
-    }
-
-    .vision-eye-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 26% 24%;
-      transform: scale(1.22);
-      filter: blur(var(--vision-blur, 3.8px)) brightness(var(--vision-bright, 0.96)) saturate(1.08);
-      transition: filter 0.35s ease-out;
-    }
-
-    .vision-hidden-verse {
-      filter: blur(var(--vision-blur, 4.2px));
-      opacity: var(--vision-opacity, 0.58);
-      transition: filter 0.45s ease-out, opacity 0.45s ease-out;
-    }
-
-    /* Tactile Optical Range Slider */
-    .optical-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 4px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, rgba(110, 93, 83, 0.25), rgba(226, 157, 56, 0.85));
-      outline: none;
-    }
-
-    .optical-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
+    .carousel-arrow-btn {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
       border-radius: 50%;
-      background: var(--sunset-terracotta);
-      border: 2.5px solid var(--polaroid-frame);
-      box-shadow: 0 2px 8px rgba(36, 28, 23, 0.25);
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-card);
+      color: var(--ink-espresso);
+      display: inline-grid;
+      place-items: center;
       cursor: pointer;
+      box-shadow: 0 4px 12px -4px rgba(36, 28, 23, 0.14);
+      transition: transform 140ms ease-out, background-color 140ms ease-out, opacity 140ms ease-out;
+      touch-action: manipulation;
     }
 
-    .optical-slider::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--sunset-terracotta);
-      border: 2.5px solid var(--polaroid-frame);
-      box-shadow: 0 2px 8px rgba(36, 28, 23, 0.25);
-      cursor: pointer;
+    .carousel-arrow-btn:hover:not(:disabled) {
+      background: var(--bg-warm-sand);
     }
 
-    /* Folded Notes (<details> / <summary> accessible disclosure) */
+    .carousel-arrow-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .carousel-arrow-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .carousel-markers {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .carousel-marker-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      inline-size: 2.25rem;
+      block-size: 2.75rem;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .carousel-marker-dot {
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border-radius: 999px;
+      background: rgba(90, 74, 65, 0.34);
+      transition: inline-size 0.3s var(--ease-out-expo), background-color 0.3s ease;
+    }
+
+    /* Non-color-alone active indicator (WCAG 1.4.1) */
+    .carousel-marker-btn[aria-current="true"] .carousel-marker-dot {
+      inline-size: 1.5rem;
+      background: var(--sunset-terracotta-bright);
+      box-shadow: 0 0 0 2px rgba(200, 90, 50, 0.2);
+    }
+
+    /* =========================================================================
+       9. ATO III.V: UNFOLDING NOTES (<details> + animate-to-intrinsic-sizes)
+    ========================================================================= */
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
     .folded-note {
-      background: rgba(255, 253, 249, 0.72);
-      border: 1px solid rgba(36, 28, 23, 0.11);
-      border-radius: 14px;
+      background: rgba(255, 253, 249, 0.8);
+      border: 1px solid var(--hairline);
+      border-radius: 1rem;
+      overflow: hidden;
       transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
 
     .folded-note[open] {
-      background: rgba(242, 231, 211, 0.72);
-      border-color: rgba(200, 90, 50, 0.32);
-      box-shadow: 0 10px 24px -10px rgba(36, 28, 23, 0.1);
+      background: rgba(242, 231, 211, 0.78);
+      border-color: rgba(184, 77, 39, 0.36);
+      box-shadow: 0 10px 26px -12px rgba(36, 28, 23, 0.14);
     }
 
     .folded-note summary {
       list-style: none;
       cursor: pointer;
-      padding: 15px 18px;
+      padding: 1rem 1.15rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      min-height: 48px;
-      -webkit-tap-highlight-color: transparent;
+      gap: 0.85rem;
+      min-block-size: 3.35rem;
+      touch-action: manipulation;
     }
 
     .folded-note summary::-webkit-details-marker {
       display: none;
     }
 
-    /* Explicit directional cue required when hiding native marker */
+    .folded-note-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-inline-size: 0;
+    }
+
+    .folded-note-idx {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--sunset-terracotta);
+      padding: 0.2rem 0.45rem;
+      border-radius: 0.45rem;
+      background: rgba(200, 90, 50, 0.1);
+      flex-shrink: 0;
+    }
+
+    .folded-note-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.22rem, 1.05rem + 0.8vw, 1.38rem);
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--ink-espresso);
+    }
+
     .folded-note summary::after {
       content: "+";
       font-family: 'JetBrains Mono', monospace;
-      font-size: 15px;
+      font-size: 1.15rem;
       line-height: 1;
       color: var(--sunset-terracotta);
       transition: transform 0.35s var(--ease-out-expo);
@@ -613,37 +1533,287 @@
       transform: rotate(180deg);
     }
 
+    /* Smooth intrinsic disclosure animation (progressive enhancement) */
+    @media (prefers-reduced-motion: no-preference) {
+      .folded-note::details-content {
+        block-size: 0;
+        opacity: 0;
+        overflow: clip;
+        transition:
+          block-size 0.38s var(--ease-out-expo),
+          opacity 0.32s ease,
+          content-visibility 0.38s allow-discrete;
+      }
+
+      .folded-note[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+      }
+    }
+
     .folded-note-body {
-      padding: 0 18px 18px;
-      border-top: 1px dashed rgba(36, 28, 23, 0.1);
-      padding-top: 14px;
+      padding: 0.9rem 1.15rem 1.2rem;
+      border-top: 1px dashed rgba(36, 28, 23, 0.14);
     }
 
-    /* Memory Stamp Seal */
+    .folded-note-text {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.42rem, 1.2rem + 1vw, 1.62rem);
+      line-height: 1.32;
+      color: var(--ink-espresso);
+    }
+
+    /* =========================================================================
+       10. ATO IV: CLOSING SIGNATURE & INTERACTIVE MEMORY SEAL
+    ========================================================================= */
+    .signature-block {
+      margin-block: 1.75rem 2.25rem;
+    }
+
+    .signature-hand {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(2rem, 1.6rem + 2vw, 2.4rem);
+      line-height: 1.08;
+      color: var(--ink-espresso);
+    }
+
+    .closing-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.15rem;
+    }
+
+    .btn-seal {
+      min-block-size: 3.25rem;
+      padding: 0.85rem 1.5rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--sunset-terracotta);
+      color: var(--bg-paper);
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      cursor: pointer;
+      box-shadow: 0 14px 30px -10px rgba(184, 77, 39, 0.52);
+      transition: transform 150ms ease-out, background-color 150ms ease-out;
+      touch-action: manipulation;
+    }
+
+    .btn-seal:hover {
+      background: #A54320;
+    }
+
+    .btn-seal:active {
+      transform: scale(0.97);
+    }
+
     .memory-stamp-card {
-      border: 1.5px dashed rgba(200, 90, 50, 0.45);
-      background: rgba(255, 253, 249, 0.72);
-      transform: rotate(-1.5deg);
+      border: 1.5px dashed rgba(184, 77, 39, 0.5);
+      background: rgba(255, 253, 249, 0.86);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      transform: rotate(-1deg);
+      box-shadow: 0 12px 26px -14px rgba(36, 28, 23, 0.16);
     }
 
-    /* Floating Golden Pollen Canvas */
-    #pollen-canvas {
-      position: fixed;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 440px;
-      height: 100dvh;
-      pointer-events: none;
-      z-index: 50;
+    .memory-stamp-card[hidden] {
+      display: none;
     }
 
-    /* Reduced Motion Safety */
+    .stamp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-end: 0.55rem;
+    }
+
+    .stamp-time {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      line-height: 1.35;
+      color: var(--ink-espresso);
+    }
+
+    .stamp-ps {
+      font-family: 'Caveat', cursive;
+      font-size: 1.48rem;
+      line-height: 1.25;
+      color: var(--sunset-terracotta);
+      margin-block-start: 0.85rem;
+      padding-block-start: 0.85rem;
+      border-top: 1px solid rgba(184, 77, 39, 0.22);
+    }
+
+    .back-to-top-wrap {
+      margin-block-start: 1.5rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* =========================================================================
+       11. NATIVE <DIALOG>: SPOTIFY MOBILE BOTTOM SHEET
+    ========================================================================= */
+    dialog.spotify-sheet {
+      inline-size: calc(100% - 1.5rem);
+      max-inline-size: 25.5rem;
+      margin: auto;
+      padding: 1.25rem;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 1.35rem;
+      background-color: var(--bg-paper);
+      color: var(--ink-espresso);
+      box-shadow: 0 28px 64px -14px rgba(36, 28, 23, 0.34);
+      opacity: 0;
+      transform: translateY(1.25rem);
+      transition:
+        opacity 0.32s var(--ease-out-expo),
+        transform 0.32s var(--ease-out-expo),
+        display 0.32s,
+        overlay 0.32s;
+      transition-behavior: allow-discrete;
+    }
+
+    /* Mobile bottom-sheet presentation */
+    @media (max-width: 600px) {
+      dialog.spotify-sheet {
+        inline-size: 100%;
+        max-inline-size: 100%;
+        margin-block-end: 0;
+        border-radius: 1.5rem 1.5rem 0 0;
+        border-bottom: 0;
+        padding-block-end: max(1.35rem, env(safe-area-inset-bottom, 0px));
+        transform: translateY(100%);
+      }
+    }
+
+    dialog.spotify-sheet[open] {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @starting-style {
+      dialog.spotify-sheet[open] {
+        opacity: 0;
+        transform: translateY(1.5rem);
+      }
+    }
+
+    /* Prevent underlying page scrolling under modal dialog */
+    dialog.spotify-sheet:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.spotify-sheet::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(36, 28, 23, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .sheet-handle {
+      inline-size: 2.5rem;
+      block-size: 0.28rem;
+      border-radius: 999px;
+      background: rgba(36, 28, 23, 0.18);
+      margin-inline: auto;
+      margin-block-end: 0.9rem;
+    }
+
+    @media (min-width: 601px) {
+      .sheet-handle {
+        display: none;
+      }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .sheet-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--ink-espresso);
+      margin-block-start: 0.15rem;
+    }
+
+    .sheet-close-btn {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-card);
+      color: var(--ink-espresso);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .sheet-close-btn:hover {
+      background: var(--bg-warm-sand);
+    }
+
+    .sheet-desc {
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin-block-end: 0.95rem;
+    }
+
+    .spotify-embed-box {
+      border-radius: 0.85rem;
+      overflow: hidden;
+      background: rgba(36, 28, 23, 0.06);
+      margin-block-end: 1rem;
+      min-block-size: 152px;
+    }
+
+    .spotify-external-link {
+      inline-size: 100%;
+      min-block-size: 3rem;
+      padding: 0.7rem 1.25rem;
+      border-radius: 999px;
+      background: var(--ink-espresso);
+      color: var(--bg-paper);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .spotify-external-link:hover {
+      opacity: 0.92;
+    }
+
+    /* =========================================================================
+       12. REDUCED MOTION SAFETY
+    ========================================================================= */
     @media (prefers-reduced-motion: reduce) {
       .polaroid-inner,
-      .polaroid-tilt {
-        transition: transform 0.25s ease;
+      .polaroid-tilt,
+      .vision-reticle-ring,
+      .carousel-marker-dot {
+        transition-duration: 0.01ms !important;
       }
       .vision-hidden-verse,
       .vision-eye-img {
@@ -653,68 +1823,50 @@
     }
   </style>
 </head>
-<body class="scroll-locked">
-  <!-- SVG Paper Grain Overlay -->
-  <svg class="paper-grain-overlay" aria-hidden="true">
-    <filter id="paper-noise-filter">
-      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
-      <feColorMatrix type="saturate" values="0" />
-    </filter>
-    <rect width="100%" height="100%" filter="url(#paper-noise-filter)" />
-  </svg>
+<body>
+  <!-- Lightweight Static Paper Grain Overlay -->
+  <div class="paper-grain" aria-hidden="true"></div>
 
-  <!-- Main 9:16 Editorial Container -->
+  <!-- Main Mobile-First Editorial Shell -->
   <div class="zine-shell" id="zine-shell">
-    <!-- Top Reading Progress Line -->
-    <div class="scroll-progress-track" aria-hidden="true">
-      <div class="scroll-progress-fill" id="scroll-progress-fill"></div>
-    </div>
-
-    <!-- Ambient Golden Hour Sunbeam -->
+    <!-- Ambient Golden Hour Glow -->
     <div class="ambient-sunbeam" id="ambient-sunbeam" aria-hidden="true"></div>
 
-    <!-- Pollen Light Motes Overlay -->
+    <!-- Pollen Light Motes Canvas -->
     <canvas id="pollen-canvas" aria-hidden="true"></canvas>
 
-    <!-- Background Audio (Full track MP3 from 0:00 + Archive.org full track fallback) -->
-    <audio id="bg-audio" loop preload="auto">
+    <!-- Background Audio (metadata-only preload so mobile lockscreen paints instantly) -->
+    <audio id="bg-audio" loop preload="metadata">
       <source src="./see-you-again.mp3" type="audio/mpeg">
       <source src="https://archive.org/download/flowerboy2017_202504/04%20See%20You%20Again.mp3" type="audio/mpeg">
     </audio>
 
     <!-- ============================================================
-         ATO 0: O SELO DA CARTA (LOCKSCREEN INTERATIVO 100dvh)
+         ATO 0: O SELO DA CARTA (LOCKSCREEN INTERATIVO)
     ============================================================ -->
     <section
       id="lockscreen"
-      class="lockscreen-curtain"
+      class="lockscreen"
       aria-label="Abertura da carta digital"
     >
-      <div class="lockscreen-inner-frame">
-        <!-- Corner Crop Marks -->
-        <span class="absolute top-1.5 left-1.5 font-mono-archive text-[10px] text-[#6E5D53]/55" aria-hidden="true">+</span>
-        <span class="absolute top-1.5 right-1.5 font-mono-archive text-[10px] text-[#6E5D53]/55" aria-hidden="true">+</span>
-        <span class="absolute bottom-1.5 left-1.5 font-mono-archive text-[10px] text-[#6E5D53]/55" aria-hidden="true">+</span>
-        <span class="absolute bottom-1.5 right-1.5 font-mono-archive text-[10px] text-[#6E5D53]/55" aria-hidden="true">+</span>
+      <div class="lockscreen-frame">
+        <span class="crop-mark crop-tl" aria-hidden="true">+</span>
+        <span class="crop-mark crop-tr" aria-hidden="true">+</span>
+        <span class="crop-mark crop-bl" aria-hidden="true">+</span>
+        <span class="crop-mark crop-br" aria-hidden="true">+</span>
 
-        <!-- Top Archival Bar -->
-        <div class="flex items-center justify-between pt-2 border-b border-[rgba(36,28,23,0.1)] pb-3">
-          <span class="font-mono-archive text-[10px] tracking-[0.14em] uppercase text-[#6E5D53]" id="lock-tag">
-            Para você, Emi
-          </span>
-          <span class="font-mono-archive text-[10px] tracking-[0.12em] text-[#C85A32]">
-            Carta &amp; Música
-          </span>
+        <div class="lock-topbar">
+          <span class="meta-label" id="lock-tag">Para você, Emi</span>
+          <span class="meta-label meta-accent">Carta &amp; Música</span>
         </div>
 
-        <!-- Center Botanical Emblem & Poetic Hook -->
-        <div class="flex flex-col items-center text-center my-auto px-1">
-          <!-- Bespoke SVG: Girassol + Abelha Flower Boy em Linha Fina -->
-          <div class="relative w-28 h-28 mb-5 flex items-center justify-center">
-            <svg viewBox="0 0 140 140" class="w-full h-full text-[#241C17]" fill="none" aria-hidden="true">
-              <circle cx="70" cy="70" r="60" stroke="#E29D38" stroke-width="1" stroke-dasharray="2 4" opacity="0.7" />
-              <circle cx="70" cy="70" r="46" stroke="#241C17" stroke-width="0.6" opacity="0.22" />
-              <g stroke="#C85A32" stroke-width="1.15" stroke-linecap="round">
+        <div class="lock-center">
+          <!-- Bespoke SVG: Girassol + Abelha Flower Boy -->
+          <div class="emblem-wrap">
+            <svg viewBox="0 0 140 140" width="112" height="112" fill="none" aria-hidden="true">
+              <circle cx="70" cy="70" r="60" stroke="#E29D38" stroke-width="1" stroke-dasharray="2 4" opacity="0.75" />
+              <circle cx="70" cy="70" r="46" stroke="#241C17" stroke-width="0.65" opacity="0.22" />
+              <g stroke="#C85A32" stroke-width="1.2" stroke-linecap="round">
                 <path d="M70 28 C75 38, 75 46, 70 52 C65 46, 65 38, 70 28 Z" />
                 <path d="M70 112 C75 102, 75 94, 70 88 C65 94, 65 102, 70 112 Z" />
                 <path d="M28 70 C38 65, 46 65, 52 70 C46 75, 38 75, 28 70 Z" />
@@ -724,14 +1876,14 @@
                 <path d="M99.7 40.3 C96 50.5, 90.5 56, 82.7 57.3 C84 49.5, 89.5 44, 99.7 40.3 Z" />
                 <path d="M40.3 99.7 C44 89.5, 49.5 84, 57.3 82.7 C56 90.5, 50.5 96, 40.3 99.7 Z" />
               </g>
-              <g stroke="#E29D38" stroke-width="1" opacity="0.9">
+              <g stroke="#E29D38" stroke-width="1.05" opacity="0.92">
                 <path d="M54 31 C59 41, 61 48, 63 53 C56 49, 53 41, 54 31 Z" />
                 <path d="M86 31 C81 41, 79 48, 77 53 C84 49, 87 41, 86 31 Z" />
                 <path d="M54 109 C59 99, 61 92, 63 87 C56 91, 53 99, 54 109 Z" />
                 <path d="M86 109 C81 99, 79 92, 77 87 C84 91, 87 99, 86 109 Z" />
               </g>
               <circle cx="70" cy="70" r="14" fill="#F2E7D3" stroke="#241C17" stroke-width="1.2" />
-              <circle cx="70" cy="70" r="8" stroke="#C85A32" stroke-width="0.9" stroke-dasharray="1.5 2.5" />
+              <circle cx="70" cy="70" r="8" stroke="#C85A32" stroke-width="0.95" stroke-dasharray="1.5 2.5" />
               <g id="lock-bee" transform="translate(114, 34) rotate(-25)">
                 <ellipse cx="0" cy="0" rx="5.5" ry="3.5" fill="#E29D38" stroke="#241C17" stroke-width="1" />
                 <line x1="-1.5" y1="-3" x2="-1.5" y2="3" stroke="#241C17" stroke-width="1" />
@@ -742,39 +1894,28 @@
             </svg>
           </div>
 
-          <p class="font-mono-archive text-[10px] tracking-[0.2em] uppercase text-[#6B7B5C] mb-2.5" id="lock-recipient-label">
-            PARA EMI
-          </p>
+          <p class="meta-label meta-sage" id="lock-recipient-label">PARA EMI</p>
 
-          <h1 class="font-serif-editorial text-[2.08rem] leading-[1.08] font-medium text-[#241C17] tracking-[-0.02em] mb-3.5" id="lock-title">
-            O que não coube na carta, <em class="italic text-[#C85A32]">eu guardei aqui pra você</em>
+          <h1 class="lock-title" id="lock-title">
+            O que não coube na carta, <em class="accent-italic">eu guardei aqui pra você</em>
           </h1>
 
-          <p class="text-[14px] leading-relaxed text-[#6E5D53] max-w-[300px]" id="lock-subtitle">
+          <p class="lock-subtitle" id="lock-subtitle">
             Coloca o som antes de entrar. Fiz esse cantinho com a nossa música.
           </p>
         </div>
 
-        <!-- Song Info + Primary Entry Controls -->
-        <div class="flex flex-col items-center gap-3 pt-2">
-          <div class="w-full max-w-[320px] px-3.5 py-2.5 rounded-xl bg-[#F2E7D3]/75 border border-[rgba(36,28,23,0.09)] flex items-center justify-between gap-2 mb-1">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2 h-2 rounded-full bg-[#E29D38] shrink-0" aria-hidden="true"></span>
-              <span class="font-mono-archive text-[9.5px] tracking-[0.06em] text-[#241C17] truncate">
-                ♪ Tocando do começo: See You Again
-              </span>
+        <div class="lock-actions">
+          <div class="track-badge">
+            <div class="track-badge-left">
+              <span class="track-dot" aria-hidden="true"></span>
+              <span class="track-badge-title">♪ See You Again</span>
             </div>
-            <span class="font-mono-archive text-[9px] tracking-[0.08em] text-[#6E5D53] shrink-0">
-              Tyler &amp; Kali
-            </span>
+            <span class="track-badge-artist">Tyler &amp; Kali</span>
           </div>
 
-          <button
-            type="button"
-            id="btn-enter-sound"
-            class="touch-target w-full max-w-[320px] py-3.5 px-6 rounded-full bg-[#241C17] text-[#FAF4E8] flex items-center justify-center gap-3 text-[13px] font-medium tracking-wide shadow-[0_12px_28px_-8px_rgba(36,28,23,0.38)] active:scale-[0.98] transition-transform"
-          >
-            <svg class="w-4 h-4 text-[#E29D38]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <button type="button" id="btn-enter-sound" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E29D38" stroke-width="1.9" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13" />
               <circle cx="6" cy="18" r="3" />
               <circle cx="18" cy="16" r="3" />
@@ -782,11 +1923,7 @@
             <span id="btn-enter-label">Entrar com a música</span>
           </button>
 
-          <button
-            type="button"
-            id="btn-enter-silent"
-            class="touch-target py-2 px-4 text-[12px] font-mono-archive tracking-[0.12em] uppercase text-[#6E5D53] hover:text-[#241C17] transition-colors underline decoration-[rgba(110,93,83,0.4)] underline-offset-4"
-          >
+          <button type="button" id="btn-enter-silent" class="btn-ghost-link">
             Entrar sem som
           </button>
         </div>
@@ -794,24 +1931,403 @@
     </section>
 
     <!-- ============================================================
-         HEADER FLUTUANTE MINIMALISTA + LYRIC WHISPER
+         TOPO MINIMALISTA: PROGRESSO + CAPÍTULO ATUAL
     ============================================================ -->
-    <header id="sticky-header" class="sticky-header-wrap is-hidden" inert>
-      <div class="sticky-sound-bar">
+    <div id="top-chrome" class="top-chrome is-hidden" aria-hidden="true">
+      <div class="scroll-progress-track">
+        <div class="scroll-progress-fill" id="scroll-progress-fill"></div>
+      </div>
+      <div class="chapter-bar">
+        <span class="chapter-pill" id="chapter-indicator">
+          <span class="chapter-dot" aria-hidden="true"></span>
+          <span id="chapter-indicator-text">01 · A carta</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         CONTEÚDO PRINCIPAL (INERT ENQUANTO O SELO ESTÁ FECHADO)
+    ============================================================ -->
+    <main id="carta-main" class="carta-main" inert>
+      <!-- Subtle Left Margin Thread -->
+      <div class="golden-thread" aria-hidden="true">
+        <svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 16 1000" fill="none">
+          <path
+            id="golden-thread-path"
+            d="M8 0 Q 13 180, 6 350 T 10 680 T 8 1000"
+            stroke="#C85A32"
+            stroke-width="1.2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <!-- ============================================================
+           ATO I: INÍCIO DA CARTA
+      ============================================================ -->
+      <section
+        id="ato-1"
+        class="carta-section carta-section--hero"
+        data-chapter="01 · A carta"
+        aria-labelledby="ato1-heading"
+      >
+        <div class="section-eyebrow-row">
+          <span class="meta-label">Continuação da carta</span>
+          <span class="meta-label" style="color: var(--sky-pastel);">See You Again</span>
+        </div>
+
+        <p class="epigraph reveal-item" id="ato1-epigraph">
+          "Okay, okay, okay..."
+        </p>
+
+        <h2 id="ato1-heading" class="section-heading reveal-item">
+          Tem coisas que a gente tenta escrever no papel, mas o coração pede mais espaço.
+        </h2>
+
+        <div class="prose-stack">
+          <p class="reveal-item" id="ato1-p1">
+            Por isso eu quis guardar esse pedaço aqui — com a nossa música tocando desde o começo e algumas fotos que eu amo da gente.
+          </p>
+          <p class="reveal-item" id="ato1-p2">
+            Sabe aquela sensação de quando a gente se despede e eu já fico contando os minutos pra te ver de novo? É exatamente disso que essa música me lembra toda vez que toca.
+          </p>
+        </div>
+
+        <div class="scroll-cue">
+          <span class="scroll-cue-line" aria-hidden="true"></span>
+          <span class="meta-label">Deslize devagar ↓</span>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           ATO II: NOSSA HISTÓRIA & O BRILHO DO SEU OLHAR
+      ============================================================ -->
+      <section
+        id="ato-2"
+        class="carta-section carta-section--deferred"
+        data-chapter="02 · Nossa história"
+        aria-labelledby="ato2-heading"
+      >
+        <span class="meta-label meta-sage" style="display: block; margin-block-end: 0.75rem;">
+          Nossa história
+        </span>
+
+        <h2 id="ato2-heading" class="section-heading reveal-item">
+          A leveza de como nossos caminhos se cruzaram desde a <em class="accent-italic">infância</em>
+        </h2>
+
+        <!-- Animated Intertwining Paths SVG -->
+        <div class="paths-stage" id="childhood-paths-wrap">
+          <svg viewBox="0 0 360 220" width="360" height="220" style="inline-size: 100%; block-size: auto; overflow: visible;" fill="none" aria-hidden="true">
+            <path
+              id="path-child-left"
+              d="M 28 10 C 28 65, 108 74, 128 112 C 146 146, 198 128, 180 166 C 166 194, 178 206, 180 214"
+              stroke="#C85A32"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+            <path
+              id="path-child-right"
+              d="M 332 10 C 332 65, 252 74, 232 112 C 214 146, 162 128, 180 166 C 194 194, 182 206, 180 214"
+              stroke="#556648"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+            <circle cx="180" cy="166" r="10" stroke="#E29D38" stroke-width="1.3" stroke-dasharray="2 3" />
+            <circle cx="180" cy="166" r="3.8" fill="#C85A32" />
+          </svg>
+
+          <div class="paths-captions">
+            <p class="paths-caption reveal-item" id="ato2-child-left">
+              Desde quando a gente era criança...
+            </p>
+            <p class="paths-caption paths-caption--right reveal-item" id="ato2-child-right">
+              ...até o dia em que tudo fez sentido.
+            </p>
+          </div>
+        </div>
+
+        <div class="prose-stack">
+          <p class="reveal-item" id="ato2-child-story">
+            É lindo pensar em como a vida foi trazendo você até mim desde lá atrás — sem pressa, com leveza, até que os nossos caminhos se encontraram e você virou o meu lugar favorito no mundo.
+          </p>
+        </div>
+
+        <!-- Parte B: O Brilho do Seu Olhar (20/20 Vision) -->
+        <div class="vision-wrap" id="ato-vision" data-chapter="03 · Olhar 20/20">
+          <div class="section-eyebrow-row" style="margin-block-end: 1rem;">
+            <span class="meta-label meta-accent">O seu olhar</span>
+            <span class="meta-label" id="vision-clarity-readout">Nitidez: 25%</span>
+          </div>
+
+          <div id="vision-box" class="vision-box">
+            <span class="crop-mark crop-tl" aria-hidden="true">+</span>
+            <span class="crop-mark crop-tr" aria-hidden="true">+</span>
+            <span class="crop-mark crop-bl" aria-hidden="true">+</span>
+            <span class="crop-mark crop-br" aria-hidden="true">+</span>
+
+            <!-- Close-up Cinematic Lens of Both of Her Eyes -->
+            <div class="vision-aperture-stage">
+              <div class="vision-reticle-ring" id="vision-reticle-ring" aria-hidden="true"></div>
+              <div class="vision-eye-lens">
+                <img
+                  src="./foto-5-olhos.jpeg"
+                  alt="Close-up aproximado do brilho dos seus olhos"
+                  width="738"
+                  height="376"
+                  loading="lazy"
+                  decoding="async"
+                  class="vision-eye-img"
+                >
+              </div>
+            </div>
+
+            <h3 class="section-subheading" style="text-align: center;">
+              O brilho que tem <em class="accent-italic">nos seus olhos</em>
+            </h3>
+
+            <p class="prose-stack" style="font-size: 0.96875rem; margin-block-end: 0;" id="ato2-eyes-p1">
+              <span>Na música, ele canta sobre ter <em class="font-serif" style="font-size: 1.15em;">"20/20 vision"</em> — enxergar tudo com clareza. Com você, eu entendi o que isso significa de verdade: tudo pode estar corrido lá fora, mas basta olhar para os seus olhos para tudo ficar claro e em paz.</span>
+            </p>
+
+            <!-- Secret Focus Reveal Verse -->
+            <div class="vision-verse-card">
+              <p class="vision-hidden-verse" id="vision-secret-verse">
+                "Tem uma luz tão sua acesa aí dentro — e toda vez que você me olha assim, meu peito acalma."
+              </p>
+            </div>
+
+            <!-- Brand-Consistent Native Optical Focus Slider -->
+            <div class="slider-block">
+              <div class="slider-header">
+                <label for="vision-slider" class="meta-label">
+                  Ajustar nitidez
+                </label>
+                <span class="meta-label meta-accent">20/20</span>
+              </div>
+              <input
+                type="range"
+                id="vision-slider"
+                min="0"
+                max="100"
+                step="1"
+                value="25"
+                aria-valuetext="25 por cento de nitidez"
+                class="optical-slider"
+              >
+            </div>
+
+            <button
+              type="button"
+              id="btn-focus-vision"
+              class="btn-outline-warm"
+              aria-pressed="false"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E29D38" stroke-width="1.9" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" />
+              </svg>
+              <span id="btn-focus-label">Ver esse brilho de perto</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           ATO III: NOSSAS FOTOS (CARROSSEL POLAROID 3D SWIPEABLE)
+      ============================================================ -->
+      <section
+        id="ato-3"
+        class="carta-section carta-section--deferred polaroid-section"
+        data-chapter="04 · Nossas fotos"
+        aria-labelledby="ato3-heading"
+      >
+        <div class="polaroid-header">
+          <div class="section-eyebrow-row" style="margin-block-end: 0.75rem;">
+            <span class="meta-label">Nossos momentos</span>
+            <span class="meta-label meta-accent" id="polaroid-counter">01 / 05</span>
+          </div>
+
+          <h2 id="ato3-heading" class="section-heading reveal-item" style="margin-block-end: 0.6rem;">
+            Nossas <em class="accent-italic">fotos</em>
+          </h2>
+
+          <p style="font-size: 0.95rem; color: var(--ink-muted);" class="reveal-item">
+            Deslize pro lado para ver todas e toque em cada foto para virar e ler atrás.
+          </p>
+
+          <div class="polaroid-hint-bar" aria-hidden="true">
+            <span class="meta-label" style="font-size: 0.7rem;">← deslize pro lado →</span>
+            <span class="meta-label meta-accent" style="font-size: 0.7rem;">toque p/ virar ↻</span>
+          </div>
+        </div>
+
+        <div
+          class="polaroid-carousel"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Galeria de fotos Polaroid com dedicatórias no verso"
+        >
+          <!-- Previous/Next controls & markers live in accessible order -->
+          <div
+            id="polaroid-track"
+            class="carousel-track"
+            role="group"
+            aria-label="Fotos da galeria"
+            tabindex="0"
+          ></div>
+
+          <p class="visually-hidden" id="polaroid-status" role="status" aria-live="polite"></p>
+
+          <div class="carousel-footer">
+            <nav class="carousel-markers" id="polaroid-markers" aria-label="Escolher foto"></nav>
+
+            <div class="carousel-nav-group">
+              <button
+                type="button"
+                id="btn-polaroid-prev"
+                class="carousel-arrow-btn"
+                aria-label="Foto anterior"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="btn-polaroid-next"
+                class="carousel-arrow-btn"
+                aria-label="Próxima foto"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           ATO III.V: TRÊS COISAS QUE EU AMO EM VOCÊ
+      ============================================================ -->
+      <section
+        id="ato-bilhetes"
+        class="carta-section carta-section--deferred"
+        data-chapter="05 · Bilhetes"
+        aria-labelledby="bilhetes-heading"
+      >
+        <span class="meta-label" style="display: block; margin-block-end: 0.75rem;">
+          Mais um pouquinho
+        </span>
+
+        <h2 id="bilhetes-heading" class="section-heading reveal-item">
+          Três coisas que eu <em class="accent-italic">amo em você</em>
+        </h2>
+
+        <div id="folded-notes-list" class="notes-list"></div>
+      </section>
+
+      <!-- ============================================================
+           ATO IV: FECHAMENTO INTERATIVO
+      ============================================================ -->
+      <footer
+        id="ato-4"
+        class="carta-section carta-section--footer"
+        data-chapter="06 · Selo"
+        aria-labelledby="ato4-heading"
+      >
+        <span class="meta-label meta-sage" style="display: block; margin-block-end: 0.75rem;">
+          Pra terminar
+        </span>
+
+        <h2 id="ato4-heading" class="section-heading reveal-item">
+          E não importa quantas vezes eu te veja hoje...
+        </h2>
+
+        <div class="prose-stack">
+          <p class="reveal-item" id="ato4-closing-text">
+            ...eu sempre vou ficar contando os segundos pra te ver mais uma vez, com o mesmo carinho de quem se apaixonou por você naquela mesa 3.
+          </p>
+        </div>
+
+        <div class="signature-block">
+          <p class="signature-hand" id="closing-signature">
+            Com todo o meu carinho, sempre seu.
+          </p>
+          <p class="meta-label" style="margin-block-start: 0.45rem;" id="closing-date">
+            NOVEMBRO DE 2026
+          </p>
+        </div>
+
+        <div class="closing-actions">
+          <button
+            type="button"
+            id="btn-save-moment"
+            class="btn-seal"
+            aria-pressed="false"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke-dasharray="3 2" />
+              <circle cx="12" cy="12" r="4" />
+            </svg>
+            <span id="btn-save-label">Guardar esse momento</span>
+          </button>
+
+          <div id="memory-stamp-result" class="memory-stamp-card" hidden aria-live="polite">
+            <div class="stamp-head">
+              <span class="meta-label meta-accent">✦ GUARDADO COM CARINHO</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B84D27" stroke-width="1.5" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" />
+              </svg>
+            </div>
+            <p class="stamp-time" id="stamp-timestamp-text">
+              Guardado na memória.
+            </p>
+            <p class="stamp-ps" id="stamp-postscript">
+              P.S.: Agora tira os olhos da tela um pouquinho e olha pra mim.
+            </p>
+          </div>
+        </div>
+
+        <div class="back-to-top-wrap">
+          <button type="button" id="btn-back-top" class="btn-ghost-link">
+            Voltar ao início ↑
+          </button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- ============================================================
+         DOCK DE ÁUDIO INFERIOR (ZONA DO POLEGAR NO MOBILE)
+    ============================================================ -->
+    <aside id="audio-dock-wrap" class="audio-dock-wrap is-hidden" aria-label="Controle da trilha sonora" inert>
+      <p class="lyric-whisper" id="lyric-whisper" aria-hidden="true">
+        "20/20, 20/20 vision..."
+      </p>
+
+      <div class="audio-dock">
         <button
           type="button"
           id="btn-toggle-audio"
-          class="touch-target flex items-center gap-2.5 pl-1 pr-3 py-1 rounded-full text-left active:scale-[0.97] transition-transform"
-          aria-label="Alternar música de fundo See You Again"
+          class="btn-audio-toggle"
+          aria-label="Tocar música de fundo See You Again"
+          aria-pressed="false"
         >
-          <span class="relative w-7 h-7 rounded-full bg-[#241C17] flex items-center justify-center shrink-0 vinyl-disc" id="header-vinyl">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#E29D38] border border-[#FAF4E8]"></span>
+          <span class="vinyl-badge" id="header-vinyl" aria-hidden="true">
+            <span class="vinyl-ring"></span>
+            <!-- Play / Pause dynamic icon -->
+            <svg class="vinyl-icon" id="audio-state-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+            </svg>
           </span>
-          <span class="flex flex-col leading-none">
-            <span class="font-mono-archive text-[9px] tracking-[0.14em] uppercase text-[#6E5D53]">TYLER &amp; KALI</span>
-            <span class="text-[11px] font-medium text-[#241C17] mt-0.5 flex items-center gap-1.5">
-              <span>See You Again</span>
-              <svg class="w-3 h-3 text-[#C85A32]" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+
+          <span class="audio-meta">
+            <span class="audio-artist" id="audio-status-sub">TOCAR MÚSICA</span>
+            <span class="audio-title-row">
+              <span class="audio-title-text">See You Again</span>
+              <svg class="eq-bars" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
                 <rect class="eq-bar" x="1" y="2" width="2" height="9" rx="1" />
                 <rect class="eq-bar" x="5" y="1" width="2" height="10" rx="1" />
                 <rect class="eq-bar" x="9" y="3" width="2" height="8" rx="1" />
@@ -823,341 +2339,59 @@
         <button
           type="button"
           id="btn-open-spotify"
-          class="touch-target px-3 py-1.5 rounded-full bg-[#F2E7D3] border border-[rgba(36,28,23,0.12)] font-mono-archive text-[10px] tracking-[0.1em] uppercase text-[#241C17] hover:bg-[#E29D38]/25 active:scale-[0.96] transition-all flex items-center gap-1.5"
+          class="btn-spotify"
           aria-haspopup="dialog"
           aria-controls="spotify-dialog"
         >
           <span>Spotify</span>
-          <svg class="w-3 h-3 text-[#6B7B5C]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#556648" aria-hidden="true">
             <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm4.58 14.42a.62.62 0 0 1-.86.21c-2.36-1.44-5.33-1.77-8.83-.97a.62.62 0 1 1-.28-1.21c3.83-.88 7.12-.5 9.76 1.11a.62.62 0 0 1 .21.86Zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.7-1.66-6.82-2.14-10.01-1.17a.78.78 0 1 1-.45-1.49c3.64-1.11 8.18-.57 11.27 1.33a.78.78 0 0 1 .26 1.07Zm.1-2.83c-3.24-1.92-8.58-2.1-11.67-1.16a.94.94 0 1 1-.54-1.79c3.55-1.08 9.45-.87 13.17 1.34a.94.94 0 0 1-.96 1.61Z"/>
           </svg>
         </button>
+
+        <div class="audio-track-progress" aria-hidden="true">
+          <div class="audio-track-progress-fill" id="audio-track-progress-fill"></div>
+        </div>
       </div>
-
-      <p class="lyric-whisper-pill" id="lyric-whisper" aria-hidden="true">
-        "20/20, 20/20 vision..."
-      </p>
-    </header>
-
-    <!-- ============================================================
-         CONTEÚDO PRINCIPAL (INERT ENQUANTO O SELO ESTÁ FECHADO)
-    ============================================================ -->
-    <main id="carta-main" class="relative z-10 pb-20" inert>
-
-      <!-- Vertical Golden Thread SVG (Drawn along scroll) -->
-      <div class="pointer-events-none absolute inset-y-0 left-6 w-4 z-0 opacity-45" aria-hidden="true">
-        <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 16 1000" fill="none">
-          <path
-            id="golden-thread-path"
-            d="M8 0 Q 13 180, 6 350 T 10 680 T 8 1000"
-            stroke="#C85A32"
-            stroke-width="1.1"
-            stroke-linecap="round"
-          />
-        </svg>
-      </div>
-
-      <!-- ============================================================
-           ATO I: INÍCIO DA CARTA
-      ============================================================ -->
-      <section class="pt-28 pb-20 px-6 pl-12 border-b border-[rgba(36,28,23,0.09)] relative" aria-labelledby="ato1-heading">
-        <div class="flex items-center justify-between mb-10">
-          <span class="font-mono-archive text-[10px] tracking-[0.14em] uppercase text-[#6E5D53]">
-            Continuação da carta
-          </span>
-          <span class="font-mono-archive text-[10px] text-[#7BA0B2]">
-            See You Again
-          </span>
-        </div>
-
-        <p class="font-serif-editorial italic text-[1.25rem] text-[#C85A32] mb-6 blur-reveal" id="ato1-epigraph">
-          "Okay, okay, okay..."
-        </p>
-
-        <h2 id="ato1-heading" class="font-serif-editorial text-[2.25rem] leading-[1.08] font-normal text-[#241C17] mb-8 blur-reveal">
-          Tem coisas que a gente tenta escrever no papel, mas o coração pede mais espaço.
-        </h2>
-
-        <div class="space-y-6 text-[15.5px] leading-[1.75] text-[#241C17]/90">
-          <p class="blur-reveal" id="ato1-p1">
-            Por isso eu quis guardar esse pedaço aqui — com a nossa música tocando desde o começo e algumas fotos que eu amo da gente.
-          </p>
-          <p class="blur-reveal" id="ato1-p2">
-            Sabe aquela sensação de quando a gente se despede e eu já fico contando os minutos pra te ver de novo? É exatamente disso que essa música me lembra toda vez que toca.
-          </p>
-        </div>
-
-        <div class="mt-14 flex items-center gap-3 text-[#6E5D53]">
-          <span class="w-8 h-[1px] bg-[#C85A32]/50"></span>
-          <span class="font-mono-archive text-[10px] tracking-[0.16em] uppercase">
-            Deslize devagar ↓
-          </span>
-        </div>
-      </section>
-
-      <!-- ============================================================
-           ATO II: NOSSA HISTÓRIA & O BRILHO DO SEU OLHAR
-      ============================================================ -->
-      <section class="py-20 px-6 border-b border-[rgba(36,28,23,0.09)] relative overflow-hidden" aria-labelledby="ato2-heading">
-        <!-- Parte A: Caminhos Cruzados desde a Infância -->
-        <div class="pl-6 mb-10">
-          <span class="font-mono-archive text-[10px] tracking-[0.14em] uppercase text-[#6B7B5C] block mb-3">
-            Nossa história
-          </span>
-          <h2 id="ato2-heading" class="font-serif-editorial text-[2.1rem] leading-[1.08] text-[#241C17] blur-reveal">
-            A leveza de como nossos caminhos se cruzaram desde a <em class="italic text-[#C85A32]">infância</em>
-          </h2>
-        </div>
-
-        <!-- Animated Intertwining Paths SVG -->
-        <div class="relative my-6 py-2" id="childhood-paths-wrap">
-          <svg viewBox="0 0 360 230" class="w-full h-auto overflow-visible" fill="none" aria-hidden="true">
-            <path
-              id="path-child-left"
-              d="M 32 10 C 32 65, 110 75, 130 115 C 148 150, 200 130, 180 170 C 165 198, 178 212, 180 222"
-              stroke="#C85A32"
-              stroke-width="1.6"
-              stroke-linecap="round"
-            />
-            <path
-              id="path-child-right"
-              d="M 328 10 C 328 65, 250 75, 230 115 C 212 150, 160 130, 180 170 C 195 198, 182 212, 180 222"
-              stroke="#6B7B5C"
-              stroke-width="1.6"
-              stroke-linecap="round"
-            />
-            <circle cx="180" cy="170" r="10" stroke="#E29D38" stroke-width="1.2" stroke-dasharray="2 3" />
-            <circle cx="180" cy="170" r="3.5" fill="#C85A32" />
-          </svg>
-
-          <div class="grid grid-cols-2 gap-4 -mt-4 px-2">
-            <p class="font-handwritten text-[20px] leading-snug text-[#6E5D53] blur-reveal" id="ato2-child-left">
-              Desde quando a gente era criança...
-            </p>
-            <p class="font-handwritten text-[20px] leading-snug text-[#6E5D53] text-right blur-reveal" id="ato2-child-right">
-              ...até o dia em que tudo fez sentido.
-            </p>
-          </div>
-        </div>
-
-        <div class="pl-6 mt-8 space-y-4 text-[15px] leading-[1.75] text-[#241C17]/90">
-          <p class="blur-reveal" id="ato2-child-story">
-            É lindo pensar em como a vida foi trazendo você até mim desde lá atrás — sem pressa, com leveza, até que os nossos caminhos se encontraram e você virou o meu lugar favorito no mundo.
-          </p>
-        </div>
-
-        <!-- Parte B: O Brilho do Seu Olhar -->
-        <div class="mt-16 pt-12 border-t border-[rgba(36,28,23,0.1)]">
-          <div class="flex items-center justify-between mb-5 pl-6">
-            <span class="font-mono-archive text-[10px] tracking-[0.14em] uppercase text-[#C85A32]">
-              O seu olhar
-            </span>
-            <span class="font-mono-archive text-[10px] text-[#6E5D53]" id="vision-clarity-readout">
-              Nitidez: 25%
-            </span>
-          </div>
-
-          <div id="vision-box" class="vision-reticle-box rounded-2xl p-6 pl-7 shadow-sm">
-            <span class="absolute top-2.5 left-2.5 font-mono-archive text-[10px] text-[#6E5D53]/60" aria-hidden="true">+</span>
-            <span class="absolute top-2.5 right-2.5 font-mono-archive text-[10px] text-[#6E5D53]/60" aria-hidden="true">+</span>
-            <span class="absolute bottom-2.5 left-2.5 font-mono-archive text-[10px] text-[#6E5D53]/60" aria-hidden="true">+</span>
-            <span class="absolute bottom-2.5 right-2.5 font-mono-archive text-[10px] text-[#6E5D53]/60" aria-hidden="true">+</span>
-
-            <!-- Close-up Lens of Her Gaze -->
-            <div class="vision-eye-lens">
-              <img
-                src="./foto-4-olhar.jpeg"
-                alt="Detalhe aproximado do brilho dos seus olhos"
-                width="1599"
-                height="1199"
-                loading="lazy"
-                class="vision-eye-img"
-              >
-            </div>
-
-            <h3 class="font-serif-editorial text-[1.95rem] leading-[1.1] text-[#241C17] mb-4 text-center">
-              O brilho que tem <em class="italic text-[#C85A32]">nos seus olhos</em>
-            </h3>
-
-            <p class="text-[14.5px] leading-[1.75] text-[#241C17]/90 mb-5" id="ato2-eyes-p1">
-              Na música, ele canta sobre ter <span class="font-serif-editorial italic text-[17px]">"20/20 vision"</span> — enxergar tudo com clareza. Com você, eu entendi o que isso significa de verdade: tudo pode estar corrido lá fora, mas basta olhar para os seus olhos para tudo ficar claro e em paz.
-            </p>
-
-            <!-- Secret Focus Reveal Verse -->
-            <div class="p-4 rounded-xl bg-[#FAF4E8]/85 border border-[rgba(226,157,56,0.3)] mb-5">
-              <p class="font-serif-editorial italic text-[1.35rem] leading-[1.35] text-[#241C17] vision-hidden-verse" id="vision-secret-verse">
-                "Tem uma luz tão sua acesa aí dentro — e toda vez que você me olha assim, meu peito acalma."
-              </p>
-            </div>
-
-            <!-- Optical Focus Slider -->
-            <div class="mb-4 px-1">
-              <div class="flex items-center justify-between mb-2">
-                <label for="vision-slider" class="font-mono-archive text-[10px] tracking-[0.12em] uppercase text-[#6E5D53]">
-                  Deixar bem nítido
-                </label>
-                <span class="font-mono-archive text-[10px] text-[#C85A32]">20/20</span>
-              </div>
-              <input
-                type="range"
-                id="vision-slider"
-                min="0"
-                max="100"
-                value="25"
-                class="optical-slider touch-target"
-              >
-            </div>
-
-            <button
-              type="button"
-              id="btn-focus-vision"
-              class="touch-target w-full py-3 px-5 rounded-full border border-[#C85A32]/50 bg-[#FAF4E8] text-[#241C17] font-mono-archive text-[11px] tracking-[0.12em] uppercase flex items-center justify-center gap-2 hover:bg-[#E29D38]/20 active:scale-[0.98] transition-all"
-              aria-pressed="false"
-            >
-              <svg class="w-4 h-4 text-[#E29D38]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <circle cx="12" cy="12" r="4" />
-                <path stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" />
-              </svg>
-              <span id="btn-focus-label">Ver esse brilho de perto</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================================
-           ATO III: NOSSAS FOTOS (GALERIA POLAROID 3D)
-      ============================================================ -->
-      <section class="py-20 px-6 border-b border-[rgba(36,28,23,0.09)] relative" aria-labelledby="ato3-heading">
-        <div class="pl-6 mb-10">
-          <span class="font-mono-archive text-[10px] tracking-[0.14em] uppercase text-[#6E5D53] block mb-3">
-            Nossos momentos
-          </span>
-          <h2 id="ato3-heading" class="font-serif-editorial text-[2.2rem] leading-[1.06] text-[#241C17] mb-3 blur-reveal">
-            Nossas <em class="italic text-[#C85A32]">fotos</em>
-          </h2>
-          <p class="text-[13.5px] leading-relaxed text-[#6E5D53] blur-reveal">
-            Toca em cada foto pra virar e ler o que eu escrevi atrás.
-          </p>
-        </div>
-
-        <div id="polaroid-gallery" class="space-y-14 pl-4 pr-1"></div>
-      </section>
-
-      <!-- ============================================================
-           ATO III.V: TRÊS COISAS QUE EU AMO EM VOCÊ
-      ============================================================ -->
-      <section class="py-16 px-6 pl-12 border-b border-[rgba(36,28,23,0.09)] relative" aria-labelledby="bilhetes-heading">
-        <span class="font-mono-archive text-[10px] tracking-[0.14em] uppercase text-[#6E5D53] block mb-3">
-          Mais um pouquinho
-        </span>
-        <h2 id="bilhetes-heading" class="font-serif-editorial text-[1.95rem] leading-[1.1] text-[#241C17] mb-6 blur-reveal">
-          Três coisas que eu <em class="italic text-[#C85A32]">amo em você</em>
-        </h2>
-
-        <div id="folded-notes-list" class="space-y-3.5"></div>
-      </section>
-
-      <!-- ============================================================
-           ATO IV: FECHAMENTO INTERATIVO
-      ============================================================ -->
-      <footer class="pt-20 pb-12 px-6 pl-12 relative" aria-labelledby="ato4-heading">
-        <span class="font-mono-archive text-[10px] tracking-[0.14em] uppercase text-[#6B7B5C] block mb-4">
-          Pra terminar
-        </span>
-
-        <h2 id="ato4-heading" class="font-serif-editorial text-[2.25rem] leading-[1.08] text-[#241C17] mb-6 blur-reveal">
-          E não importa quantas vezes eu te veja hoje...
-        </h2>
-
-        <p class="text-[15.5px] leading-[1.78] text-[#241C17]/90 mb-8 blur-reveal" id="ato4-closing-text">
-          ...eu sempre vou ficar contando os segundos pra te ver mais uma vez, com o mesmo carinho de quem se apaixonou por você naquela mesa 3.
-        </p>
-
-        <!-- Signature -->
-        <div class="mb-12">
-          <p class="font-handwritten text-[34px] leading-none text-[#241C17]" id="closing-signature">
-            Com todo o meu carinho, sempre seu.
-          </p>
-          <p class="font-mono-archive text-[10px] tracking-[0.16em] uppercase text-[#6E5D53] mt-2" id="closing-date">
-            NOVEMBRO DE 2026
-          </p>
-        </div>
-
-        <!-- Interactive Seal Button -->
-        <div class="flex flex-col items-start gap-6">
-          <button
-            type="button"
-            id="btn-save-moment"
-            aria-pressed="false"
-            class="touch-target group relative inline-flex items-center gap-3.5 py-3.5 px-6 rounded-full bg-[#C85A32] text-[#FAF4E8] text-[13.5px] font-medium tracking-wide shadow-[0_12px_28px_-8px_rgba(200,90,50,0.48)] active:scale-[0.97] transition-all"
-          >
-            <svg class="w-5 h-5 text-[#FAF4E8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" stroke-dasharray="3 2" />
-              <circle cx="12" cy="12" r="4" />
-            </svg>
-            <span id="btn-save-label">Guardar esse momento</span>
-          </button>
-
-          <!-- Revealed Memory Stamp Box -->
-          <div id="memory-stamp-result" class="memory-stamp-card w-full p-5 rounded-xl hidden" aria-live="polite">
-            <div class="flex items-start justify-between gap-3 mb-2">
-              <span class="font-mono-archive text-[10px] tracking-[0.14em] uppercase text-[#C85A32]">
-                ✦ GUARDADO COM CARINHO
-              </span>
-              <svg class="w-6 h-6 text-[#C85A32] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" />
-              </svg>
-            </div>
-            <p class="font-serif-editorial italic text-[1.25rem] text-[#241C17]" id="stamp-timestamp-text">
-              Guardado na memória.
-            </p>
-            <p class="font-handwritten text-[23px] leading-snug text-[#C85A32] mt-3 pt-3 border-t border-[rgba(200,90,50,0.2)]" id="stamp-postscript">
-              P.S.: Agora tira os olhos da tela um pouquinho e olha pra mim.
-            </p>
-          </div>
-        </div>
-      </footer>
-    </main>
+    </aside>
   </div>
 
   <!-- ============================================================
-       DIALOG NATIVO: PLAYER OFICIAL DO SPOTIFY
+       DIALOG NATIVO: PLAYER OFICIAL DO SPOTIFY (BOTTOM SHEET MOBILE)
   ============================================================ -->
   <dialog id="spotify-dialog" class="spotify-sheet" closedby="any" aria-labelledby="spotify-dialog-title">
-    <div class="flex items-center justify-between gap-3 mb-3">
+    <div class="sheet-handle" aria-hidden="true"></div>
+
+    <div class="sheet-header">
       <div>
-        <span class="font-mono-archive text-[9px] tracking-[0.16em] uppercase text-[#6B7B5C] block">
-          TRILHA SONORA OFICIAL
-        </span>
-        <h2 id="spotify-dialog-title" class="font-serif-editorial text-[1.45rem] leading-tight text-[#241C17]">
-          See You Again — Flower Boy
-        </h2>
+        <span class="meta-label meta-sage" style="display: block;">TRILHA SONORA OFICIAL</span>
+        <h1 id="spotify-dialog-title" class="sheet-title">See You Again — Flower Boy</h1>
       </div>
+
       <form method="dialog">
         <button
           type="submit"
-          class="touch-target w-9 h-9 rounded-full border border-[rgba(36,28,23,0.14)] flex items-center justify-center text-[#241C17] hover:bg-[#F2E7D3]"
+          class="sheet-close-btn"
           aria-label="Fechar player do Spotify"
+          autofocus
         >
           ✕
         </button>
       </form>
     </div>
 
-    <p class="text-[12.5px] text-[#6E5D53] mb-4 leading-relaxed">
+    <p class="sheet-desc">
       Se quiser ouvir a faixa completa pelo seu Spotify, ela está pronta logo abaixo:
     </p>
 
-    <div class="rounded-xl overflow-hidden bg-[#241C17]/5 mb-4">
+    <div class="spotify-embed-box">
       <iframe
         id="spotify-embed-iframe"
         title="Spotify Player — See You Again por Tyler, The Creator"
-        style="border-radius:12px"
-        src="https://open.spotify.com/embed/track/7KA4W4McWYRpgf0fWsJZWB?utm_source=generator&theme=0"
+        style="border-radius: 12px; border: 0; display: block;"
+        data-src="https://open.spotify.com/embed/track/7KA4W4McWYRpgf0fWsJZWB?utm_source=generator&theme=0"
         width="100%"
         height="152"
-        frameBorder="0"
         allowfullscreen=""
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
         loading="lazy"
@@ -1168,16 +2402,16 @@
       href="https://open.spotify.com/intl-pt/track/7KA4W4McWYRpgf0fWsJZWB?si=fe1448ad011e4a9e"
       target="_blank"
       rel="noopener noreferrer"
-      class="touch-target w-full py-2.5 px-4 rounded-full bg-[#241C17] text-[#FAF4E8] text-[12px] font-mono-archive tracking-[0.1em] uppercase flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
+      class="spotify-external-link"
     >
       <span>Abrir no App do Spotify ↗</span>
     </a>
   </dialog>
 
-  <!-- Libraries: GSAP, ScrollTrigger, Lenis -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <!-- Libraries: Deferred so lockscreen paints immediately on mobile -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 
   <script>
     /* =====================================================================
@@ -1192,13 +2426,13 @@
 
       abertura: {
         tag: "Para você, Emi",
-        tituloHTML: 'O que não coube na carta, <em class="italic text-[#C85A32]">eu guardei aqui pra você</em>',
-        subtituloHTML: 'Coloca o som antes de entrar. Fiz esse cantinho com a nossa música.',
+        tituloHTML: 'O que não coube na carta, <em class="accent-italic">eu guardei aqui pra você</em>',
+        subtituloHTML: "Coloca o som antes de entrar. Fiz esse cantinho com a nossa música.",
         botaoComSom: "Entrar com a música",
         botaoSilencio: "Entrar sem som"
       },
 
-      // Sussurros da música exibidos no topo enquanto toca
+      // Sussurros da música exibidos acima do player enquanto toca
       sussurrosMusica: [
         '"20/20, 20/20 vision..."',
         '"I wonder if you look both ways when you cross my mind..."',
@@ -1206,7 +2440,7 @@
         '"You live in my dream state..."'
       ],
 
-      // Galeria Polaroid Interativa (nomes limpos sem espaços para GitHub Pages)
+      // Galeria Polaroid Interativa (5 fotos com verso clicável)
       polaroids: [
         {
           id: "mesa-3",
@@ -1214,9 +2448,8 @@
           alt: "Nós dois abraçados na mesa 3 do café Damasco, você cobrindo o sorriso timidamente com as mãos",
           width: 1200,
           height: 1600,
-          orientacao: "portrait",
           objectPosition: "50% 42%",
-          inclinacao: "-2.3deg",
+          inclinacao: "-1.6deg",
           washiColor: "washi-gold",
           washiRot: "-3deg",
           tag: "Nosso encontro",
@@ -1230,9 +2463,8 @@
           alt: "Foto em preto e branco de nós dois bem próximos, meu rosto encostado no seu ombro e a luz destacando seu olhar",
           width: 1600,
           height: 1200,
-          orientacao: "landscape",
           objectPosition: "62% 35%",
-          inclinacao: "1.9deg",
+          inclinacao: "1.4deg",
           washiColor: "washi-sage",
           washiRot: "2.5deg",
           tag: "Pertinho de você",
@@ -1246,9 +2478,8 @@
           alt: "Foto em preto e branco próxima, eu de olhos fechados encostado no seu rosto sob sombra suave da janela",
           width: 1200,
           height: 1600,
-          orientacao: "portrait",
           objectPosition: "50% 34%",
-          inclinacao: "-1.6deg",
+          inclinacao: "-1.2deg",
           washiColor: "washi-sky",
           washiRot: "-2deg",
           tag: "Nossa paz",
@@ -1262,15 +2493,29 @@
           alt: "Close-up colorido de nós dois, destacando o brilho expressivo dos seus olhos e seu sorriso discreto",
           width: 1599,
           height: 1199,
-          orientacao: "landscape",
           objectPosition: "46% 30%",
-          inclinacao: "2.1deg",
+          inclinacao: "1.5deg",
           washiColor: "washi-terracotta",
           washiRot: "3deg",
           tag: "Seu olhar",
           legendaFrente: "O brilho desse olhar de perto",
           dataVerso: "SEU OLHAR",
           segredoVerso: "Entre milhões de coisas bonitas no mundo, nada nunca chegou perto da luz que mora dentro dos seus olhos quando você me olha e sorri assim."
+        },
+        {
+          id: "cumplicidade",
+          foto: "./foto-5-cumplicidade.jpeg",
+          alt: "Selfie divertida de nós dois coladinhos, fazendo careta e sinal de paz",
+          width: 810,
+          height: 810,
+          objectPosition: "50% 45%",
+          inclinacao: "-1.3deg",
+          washiColor: "washi-blush",
+          washiRot: "-2.5deg",
+          tag: "Nós dois",
+          legendaFrente: "Nosso jeitinho juntos",
+          dataVerso: "CUMPLICIDADE",
+          segredoVerso: "Além de toda a paz que você me traz, eu amo o quanto a gente ri junto das bobeiras mais simples. Ser eu mesmo do seu lado é a coisa mais fácil do mundo."
         }
       ],
 
@@ -1323,8 +2568,8 @@
           const gain = this.ctx.createGain();
           osc.type = "triangle";
           osc.frequency.setValueAtTime(240, now);
-          osc.frequency.exponentialRampToValueAtTime(90, now + 0.065);
-          gain.gain.setValueAtTime(0.055, now);
+          osc.frequency.exponentialRampToValueAtTime(92, now + 0.065);
+          gain.gain.setValueAtTime(0.05, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
@@ -1345,7 +2590,7 @@
             const t = now + idx * 0.065;
             osc.frequency.setValueAtTime(freq, t);
             gain.gain.setValueAtTime(0.001, t);
-            gain.gain.linearRampToValueAtTime(0.035, t + 0.04);
+            gain.gain.linearRampToValueAtTime(0.032, t + 0.04);
             gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.55);
             osc.connect(gain);
             gain.connect(this.ctx.destination);
@@ -1357,43 +2602,55 @@
     }
 
     /* =====================================================================
-       INICIALIZAÇÃO DO CONTEÚDO E INTERAÇÕES
+       INICIALIZAÇÃO PRINCIPAL
     ===================================================================== */
-    (function bootstrapCarta() {
+    window.addEventListener("DOMContentLoaded", () => {
       const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const sonic = new SonicUI();
       const STORAGE_KEY = "emi_see_you_again_saved_at_v1";
 
       // DOM References
       const lockscreen = document.getElementById("lockscreen");
-      const stickyHeader = document.getElementById("sticky-header");
-      const lyricWhisper = document.getElementById("lyric-whisper");
+      const topChrome = document.getElementById("top-chrome");
+      const chapterIndicatorText = document.getElementById("chapter-indicator-text");
       const scrollProgressFill = document.getElementById("scroll-progress-fill");
+      const audioDockWrap = document.getElementById("audio-dock-wrap");
+      const lyricWhisper = document.getElementById("lyric-whisper");
       const mainEl = document.getElementById("carta-main");
       const bgAudio = document.getElementById("bg-audio");
       const btnEnterSound = document.getElementById("btn-enter-sound");
       const btnEnterSilent = document.getElementById("btn-enter-silent");
       const btnToggleAudio = document.getElementById("btn-toggle-audio");
-      const headerVinyl = document.getElementById("header-vinyl");
+      const audioStateIcon = document.getElementById("audio-state-icon");
+      const audioStatusSub = document.getElementById("audio-status-sub");
+      const audioProgressFill = document.getElementById("audio-track-progress-fill");
       const btnOpenSpotify = document.getElementById("btn-open-spotify");
       const spotifyDialog = document.getElementById("spotify-dialog");
+      const spotifyIframe = document.getElementById("spotify-embed-iframe");
       const btnFocusVision = document.getElementById("btn-focus-vision");
       const btnFocusLabel = document.getElementById("btn-focus-label");
       const visionBox = document.getElementById("vision-box");
+      const visionReticleRing = document.getElementById("vision-reticle-ring");
       const visionSlider = document.getElementById("vision-slider");
       const visionClarityReadout = document.getElementById("vision-clarity-readout");
       const btnSaveMoment = document.getElementById("btn-save-moment");
       const btnSaveLabel = document.getElementById("btn-save-label");
       const stampResult = document.getElementById("memory-stamp-result");
       const stampTimestampText = document.getElementById("stamp-timestamp-text");
-      const galleryEl = document.getElementById("polaroid-gallery");
+      const btnBackTop = document.getElementById("btn-back-top");
+      const polaroidTrack = document.getElementById("polaroid-track");
+      const polaroidMarkers = document.getElementById("polaroid-markers");
+      const polaroidStatus = document.getElementById("polaroid-status");
+      const polaroidCounter = document.getElementById("polaroid-counter");
+      const btnPolaroidPrev = document.getElementById("btn-polaroid-prev");
+      const btnPolaroidNext = document.getElementById("btn-polaroid-next");
       const foldedNotesList = document.getElementById("folded-notes-list");
       const ambientSunbeam = document.getElementById("ambient-sunbeam");
 
       let isAudioPlaying = false;
-      let lenisInstance = null;
       let lyricTimer = null;
       let lyricIndex = 0;
+      let lenisInstance = null;
 
       // Apply Config Texts
       document.getElementById("lock-tag").textContent = CARTA_CONFIG.abertura.tag;
@@ -1406,90 +2663,84 @@
       document.getElementById("closing-date").textContent = CARTA_CONFIG.dataCarta;
       document.getElementById("stamp-postscript").textContent = CARTA_CONFIG.posEscrito;
 
-      if (!prefersReducedMotion && typeof gsap !== "undefined") {
-        gsap.to("#lock-bee", {
-          y: -4,
-          rotation: -18,
-          duration: 2.1,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          transformOrigin: "center center"
-        });
+      /* -------------------------------------------------------------------
+         1. Render Swipeable 3D Polaroid Carousel
+      ------------------------------------------------------------------- */
+      const totalPolaroids = CARTA_CONFIG.polaroids.length;
+      const slideElements = [];
+      const markerButtons = [];
+      let currentSlideIndex = 0;
+      let settledSlideIndex = 0;
+      let pendingSlideTarget = null;
+      let trackScrollRaf = null;
+      let scrollEndFallbackTimer = null;
+
+      function formatCounter(idx) {
+        const cur = String(idx + 1).padStart(2, "0");
+        const tot = String(totalPolaroids).padStart(2, "0");
+        return `${cur} / ${tot}`;
       }
 
-      /* -------------------------------------------------------------------
-         1. Render Polaroid Gallery (Isolated Tilt + 3D Flip)
-      ------------------------------------------------------------------- */
-      function renderPolaroids() {
-        galleryEl.innerHTML = "";
-        CARTA_CONFIG.polaroids.forEach((item, index) => {
-          const aspectClass = item.orientacao === "portrait" ? "aspect-[4/4.6]" : "aspect-[4/3.2]";
-          const wrapper = document.createElement("article");
-          wrapper.className = "polaroid-stage relative";
+      function renderPolaroidCarousel() {
+        polaroidTrack.innerHTML = "";
+        polaroidMarkers.innerHTML = "";
 
-          wrapper.innerHTML = `
+        CARTA_CONFIG.polaroids.forEach((item, index) => {
+          const slide = document.createElement("article");
+          slide.className = "polaroid-slide";
+          slide.setAttribute("role", "group");
+          slide.setAttribute("aria-roledescription", "slide");
+          slide.setAttribute("aria-label", `Foto ${index + 1} de ${totalPolaroids}`);
+          slide.dataset.markerName = `Ir para foto ${index + 1}: ${item.legendaFrente}`;
+
+          slide.innerHTML = `
             <div class="polaroid-tilt" style="--tilt: ${item.inclinacao};">
               <div class="washi-tape ${item.washiColor}" style="--tape-rot: ${item.washiRot};" aria-hidden="true"></div>
               <button
                 type="button"
-                class="polaroid-card-btn"
+                class="polaroid-btn"
                 aria-pressed="false"
-                aria-label="Foto ${index + 1} de ${CARTA_CONFIG.polaroids.length}: ${item.legendaFrente}. Toque para virar e ler a dedicatória."
+                aria-label="Foto ${index + 1} de ${totalPolaroids}: ${item.legendaFrente}. Toque para virar e ler a dedicatória no verso."
               >
                 <div class="polaroid-inner">
-                  <!-- Frente da Polaroid -->
+                  <!-- Frente -->
                   <div class="polaroid-face polaroid-front">
-                    <div class="w-full ${aspectClass} overflow-hidden rounded-[2px] bg-[#EAE0CE] relative">
+                    <div class="polaroid-photo-box">
                       <img
                         src="${item.foto}"
                         alt="${item.alt}"
                         width="${item.width}"
                         height="${item.height}"
-                        loading="lazy"
+                        loading="${index === 0 ? "eager" : "lazy"}"
                         decoding="async"
-                        class="w-full h-full object-cover analog-photo"
+                        class="polaroid-photo"
                         style="object-position: ${item.objectPosition};"
                       >
                     </div>
-                    <div class="pt-3.5 px-1">
-                      <div class="flex items-center justify-between gap-2 mb-1">
-                        <span class="font-mono-archive text-[9px] tracking-[0.14em] uppercase text-[#6E5D53]">
-                          ${item.tag}
-                        </span>
-                        <span class="font-mono-archive text-[9px] tracking-[0.08em] text-[#C85A32]">
-                          tocar p/ virar ↻
-                        </span>
+                    <div class="polaroid-caption-block">
+                      <div class="polaroid-meta-row">
+                        <span class="polaroid-tag">${item.tag}</span>
+                        <span class="polaroid-flip-cue">virar ↻</span>
                       </div>
-                      <p class="font-handwritten text-[24px] leading-[1.15] text-[#241C17]">
-                        ${item.legendaFrente}
-                      </p>
+                      <p class="polaroid-hand-title">${item.legendaFrente}</p>
                     </div>
                   </div>
 
-                  <!-- Verso da Polaroid -->
+                  <!-- Verso -->
                   <div class="polaroid-face polaroid-back">
-                    <div class="flex items-center justify-between border-b border-[rgba(36,28,23,0.14)] pb-2">
-                      <span class="font-mono-archive text-[9px] tracking-[0.14em] uppercase text-[#C85A32]">
-                        ${item.dataVerso}
-                      </span>
-                      <svg class="w-5 h-5 text-[#6B7B5C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <div class="polaroid-back-head">
+                      <span class="meta-label meta-accent" style="font-size: 0.72rem;">${item.dataVerso}</span>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#556648" stroke-width="1.5" aria-hidden="true">
                         <circle cx="12" cy="12" r="9" stroke-dasharray="2 2" />
                         <path d="M8 12h8M12 8v8" />
                       </svg>
                     </div>
 
-                    <p class="font-handwritten text-[25px] leading-[1.28] text-[#241C17] my-auto py-3">
-                      "${item.segredoVerso}"
-                    </p>
+                    <p class="polaroid-back-note">"${item.segredoVerso}"</p>
 
-                    <div class="flex items-center justify-between pt-2 border-t border-[rgba(36,28,23,0.12)]">
-                      <span class="font-mono-archive text-[9px] tracking-[0.12em] uppercase text-[#6E5D53]">
-                        0${index + 1} / 0${CARTA_CONFIG.polaroids.length}
-                      </span>
-                      <span class="font-mono-archive text-[9px] tracking-[0.1em] uppercase text-[#C85A32]">
-                        ↺ voltar foto
-                      </span>
+                    <div class="polaroid-back-foot">
+                      <span class="meta-label" style="font-size: 0.72rem;">${formatCounter(index)}</span>
+                      <span class="meta-label meta-accent" style="font-size: 0.72rem;">↺ voltar foto</span>
                     </div>
                   </div>
                 </div>
@@ -1497,20 +2748,133 @@
             </div>
           `;
 
-          const tiltEl = wrapper.querySelector(".polaroid-tilt");
-          const btn = wrapper.querySelector(".polaroid-card-btn");
+          const tiltEl = slide.querySelector(".polaroid-tilt");
+          const btn = slide.querySelector(".polaroid-btn");
           btn.addEventListener("click", () => {
-            const flipped = btn.getAttribute("aria-pressed") === "true";
-            const nextState = !flipped;
+            const nextState = btn.getAttribute("aria-pressed") !== "true";
             btn.setAttribute("aria-pressed", String(nextState));
             tiltEl.classList.toggle("is-flipped", nextState);
             sonic.playPaperFlip();
             if (navigator.vibrate) navigator.vibrate(12);
           });
 
-          galleryEl.appendChild(wrapper);
+          polaroidTrack.appendChild(slide);
+          slideElements.push(slide);
+
+          // Marker dot button
+          const marker = document.createElement("button");
+          marker.type = "button";
+          marker.className = "carousel-marker-btn";
+          marker.setAttribute("aria-label", slide.dataset.markerName);
+          if (index === 0) marker.setAttribute("aria-current", "true");
+          marker.innerHTML = `<span class="carousel-marker-dot" aria-hidden="true"></span>`;
+          marker.addEventListener("click", () => {
+            sonic.playPaperFlip();
+            scrollToSlide(index);
+          });
+          polaroidMarkers.appendChild(marker);
+          markerButtons.push(marker);
+        });
+
+        syncCarouselUI(0, false);
+      }
+
+      function getNearestSlideIndex() {
+        const trackCenter = polaroidTrack.scrollLeft + polaroidTrack.clientWidth / 2;
+        let nearestIdx = 0;
+        let minDist = Infinity;
+        slideElements.forEach((slide, idx) => {
+          const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+          const dist = Math.abs(slideCenter - trackCenter);
+          if (dist < minDist) {
+            minDist = dist;
+            nearestIdx = idx;
+          }
+        });
+        return nearestIdx;
+      }
+
+      function setActiveMarker(idx) {
+        currentSlideIndex = idx;
+        polaroidCounter.textContent = formatCounter(idx);
+        markerButtons.forEach((btn, i) => {
+          if (i === idx) {
+            btn.setAttribute("aria-current", "true");
+          } else {
+            btn.removeAttribute("aria-current");
+          }
         });
       }
+
+      function syncCarouselUI(idx, announce) {
+        setActiveMarker(idx);
+        const wasPrevFocused = document.activeElement === btnPolaroidPrev;
+        const wasNextFocused = document.activeElement === btnPolaroidNext;
+
+        btnPolaroidPrev.disabled = idx <= 0;
+        btnPolaroidNext.disabled = idx >= totalPolaroids - 1;
+
+        // Redirect focus if active button becomes disabled (WCAG / carousel guide)
+        if (wasPrevFocused && btnPolaroidPrev.disabled) btnPolaroidNext.focus();
+        if (wasNextFocused && btnPolaroidNext.disabled) btnPolaroidPrev.focus();
+
+        if (announce && idx !== settledSlideIndex) {
+          polaroidStatus.textContent = `Foto ${idx + 1} de ${totalPolaroids}: ${CARTA_CONFIG.polaroids[idx].legendaFrente}`;
+        }
+        settledSlideIndex = idx;
+      }
+
+      function scrollToSlide(targetIdx) {
+        const clamped = Math.max(0, Math.min(totalPolaroids - 1, targetIdx));
+        const slide = slideElements[clamped];
+        if (!slide) return;
+        pendingSlideTarget = clamped;
+        setActiveMarker(clamped);
+
+        const targetScrollLeft = slide.offsetLeft - (polaroidTrack.clientWidth - slide.offsetWidth) / 2;
+        polaroidTrack.scrollTo({
+          left: targetScrollLeft,
+          behavior: prefersReducedMotion ? "auto" : "smooth"
+        });
+      }
+
+      function handleCarouselSettle() {
+        const idx = getNearestSlideIndex();
+        pendingSlideTarget = null;
+        syncCarouselUI(idx, true);
+      }
+
+      polaroidTrack.addEventListener("scroll", () => {
+        if (pendingSlideTarget === null && !trackScrollRaf) {
+          trackScrollRaf = requestAnimationFrame(() => {
+            trackScrollRaf = null;
+            const nearest = getNearestSlideIndex();
+            if (nearest !== currentSlideIndex) {
+              setActiveMarker(nearest);
+            }
+          });
+        }
+        if (!("onscrollend" in window)) {
+          clearTimeout(scrollEndFallbackTimer);
+          scrollEndFallbackTimer = setTimeout(handleCarouselSettle, 140);
+        }
+      }, { passive: true });
+
+      if ("onscrollend" in window) {
+        polaroidTrack.addEventListener("scrollend", handleCarouselSettle);
+      }
+
+      btnPolaroidPrev.addEventListener("click", () => {
+        sonic.playPaperFlip();
+        const base = pendingSlideTarget !== null ? pendingSlideTarget : currentSlideIndex;
+        scrollToSlide(base - 1);
+      });
+
+      btnPolaroidNext.addEventListener("click", () => {
+        sonic.playPaperFlip();
+        const base = pendingSlideTarget !== null ? pendingSlideTarget : currentSlideIndex;
+        scrollToSlide(base + 1);
+      });
 
       /* -------------------------------------------------------------------
          2. Render Folded Notes (<details> / <summary>)
@@ -1519,22 +2883,16 @@
         foldedNotesList.innerHTML = "";
         CARTA_CONFIG.bilhetes.forEach((bilhete) => {
           const details = document.createElement("details");
-          details.className = "folded-note blur-reveal";
+          details.className = "folded-note reveal-item";
           details.innerHTML = `
             <summary>
-              <span class="flex items-center gap-3 min-w-0">
-                <span class="font-mono-archive text-[10px] tracking-[0.16em] text-[#C85A32] shrink-0">
-                  ${bilhete.indice}
-                </span>
-                <span class="font-serif-editorial text-[1.22rem] leading-snug text-[#241C17]">
-                  ${bilhete.titulo}
-                </span>
+              <span class="folded-note-trigger-left">
+                <span class="folded-note-idx">${bilhete.indice}</span>
+                <span class="folded-note-title">${bilhete.titulo}</span>
               </span>
             </summary>
             <div class="folded-note-body">
-              <p class="font-handwritten text-[23px] leading-[1.32] text-[#241C17]">
-                "${bilhete.texto}"
-              </p>
+              <p class="folded-note-text">"${bilhete.texto}"</p>
             </div>
           `;
           details.addEventListener("toggle", () => {
@@ -1545,12 +2903,15 @@
         });
       }
 
-      renderPolaroids();
+      renderPolaroidCarousel();
       renderFoldedNotes();
 
       /* -------------------------------------------------------------------
-         3. Audio Controls + Synchronized Lyric Whisper
+         3. Audio Engine (iOS-safe synchronous play + live progress + lyrics)
       ------------------------------------------------------------------- */
+      const PLAY_ICON_PATH = '<path d="M8 5.5v13l11-6.5-11-6.5Z" />';
+      const PAUSE_ICON_PATH = '<rect x="6.5" y="5.5" width="4" height="13" rx="1" /><rect x="13.5" y="5.5" width="4" height="13" rx="1" />';
+
       function startLyricWhisper() {
         if (!CARTA_CONFIG.sussurrosMusica.length) return;
         lyricWhisper.textContent = CARTA_CONFIG.sussurrosMusica[lyricIndex];
@@ -1564,7 +2925,7 @@
             lyricWhisper.textContent = CARTA_CONFIG.sussurrosMusica[lyricIndex];
             lyricWhisper.classList.add("is-visible");
           }, 320);
-        }, 5200);
+        }, 5400);
       }
 
       function stopLyricWhisper() {
@@ -1572,14 +2933,21 @@
         lyricWhisper.classList.remove("is-visible");
       }
 
-      function setAudioVisualState(playing) {
+      function setAudioVisualState(playing, loading = false) {
         isAudioPlaying = playing;
         btnToggleAudio.classList.toggle("is-playing", playing);
-        headerVinyl.classList.toggle("is-playing", playing);
+        btnToggleAudio.setAttribute("aria-pressed", String(playing));
         btnToggleAudio.setAttribute(
           "aria-label",
           playing ? "Pausar música de fundo See You Again" : "Tocar música de fundo See You Again"
         );
+        audioStateIcon.innerHTML = playing ? PAUSE_ICON_PATH : PLAY_ICON_PATH;
+        audioStatusSub.textContent = loading
+          ? "CARREGANDO..."
+          : playing
+            ? "TOCANDO AGORA"
+            : "PAUSADA · TOCAR";
+
         if (playing) {
           startLyricWhisper();
         } else {
@@ -1592,80 +2960,104 @@
           if (fromStart) {
             try { bgAudio.currentTime = 0; } catch (_) {}
           }
-          bgAudio.volume = 0;
+          setAudioVisualState(false, true);
+          // Call play() synchronously inside user gesture for iOS Safari compatibility
           const playPromise = bgAudio.play();
           if (playPromise && typeof playPromise.then === "function") {
             playPromise
               .then(() => {
-                if (fromStart && bgAudio.currentTime > 0.5) {
-                  try { bgAudio.currentTime = 0; } catch (_) {}
-                }
-                setAudioVisualState(true);
-                if (typeof gsap !== "undefined") {
-                  gsap.to(bgAudio, { volume: 0.72, duration: 2.2, ease: "power2.out" });
-                } else {
-                  bgAudio.volume = 0.72;
-                }
+                setAudioVisualState(true, false);
+                // Fade volume smoothly where supported (ignored safely on iOS where volume is read-only)
+                try {
+                  bgAudio.volume = 0.08;
+                  if (typeof gsap !== "undefined") {
+                    gsap.to(bgAudio, { volume: 0.78, duration: 1.8, ease: "power2.out" });
+                  } else {
+                    bgAudio.volume = 0.78;
+                  }
+                } catch (_) {}
               })
               .catch(() => {
-                setAudioVisualState(false);
+                setAudioVisualState(false, false);
               });
+          } else {
+            setAudioVisualState(true, false);
           }
         } catch (_) {
-          setAudioVisualState(false);
+          setAudioVisualState(false, false);
         }
       }
 
       function pauseBackgroundAudio() {
         try {
-          if (typeof gsap !== "undefined") {
-            gsap.to(bgAudio, {
-              volume: 0,
-              duration: 0.4,
-              onComplete: () => {
-                bgAudio.pause();
-                setAudioVisualState(false);
-              }
-            });
-          } else {
-            bgAudio.pause();
-            setAudioVisualState(false);
-          }
-        } catch (_) {
-          setAudioVisualState(false);
-        }
+          bgAudio.pause();
+        } catch (_) {}
+        setAudioVisualState(false, false);
       }
+
+      bgAudio.addEventListener("timeupdate", () => {
+        if (bgAudio.duration > 0) {
+          const ratio = Math.min(1, Math.max(0, bgAudio.currentTime / bgAudio.duration));
+          audioProgressFill.style.transform = `scaleX(${ratio})`;
+        }
+      });
 
       btnToggleAudio.addEventListener("click", () => {
         sonic.playPaperFlip();
         if (isAudioPlaying) {
           pauseBackgroundAudio();
         } else {
-          startBackgroundAudio();
-        }
-      });
-
-      // Spotify Native Dialog Sheet
-      btnOpenSpotify.addEventListener("click", () => {
-        sonic.playPaperFlip();
-        if (isAudioPlaying) {
-          pauseBackgroundAudio();
-        }
-        if (typeof spotifyDialog.showModal === "function") {
-          spotifyDialog.showModal();
-        } else {
-          window.open("https://open.spotify.com/intl-pt/track/7KA4W4McWYRpgf0fWsJZWB?si=fe1448ad011e4a9e", "_blank", "noopener,noreferrer");
-        }
-      });
-
-      spotifyDialog.addEventListener("click", (e) => {
-        if (e.target === spotifyDialog) {
-          spotifyDialog.close();
+          startBackgroundAudio(false);
         }
       });
 
       /* -------------------------------------------------------------------
-         4. Golden Pollen Particle System
+         4. Spotify Native Dialog Sheet + Lazy Iframe + Light-Dismiss Fallback
+      ------------------------------------------------------------------- */
+      btnOpenSpotify.addEventListener("click", () => {
+        sonic.playPaperFlip();
+        if (isAudioPlaying) pauseBackgroundAudio();
+
+        // Lazy-load Spotify embed only when actually opened
+        if (!spotifyIframe.src && spotifyIframe.dataset.src) {
+          spotifyIframe.src = spotifyIframe.dataset.src;
+        }
+
+        if (typeof spotifyDialog.showModal === "function") {
+          spotifyDialog.showModal();
+        } else {
+          window.open(
+            "https://open.spotify.com/intl-pt/track/7KA4W4McWYRpgf0fWsJZWB?si=fe1448ad011e4a9e",
+            "_blank",
+            "noopener,noreferrer"
+          );
+        }
+      });
+
+      // Fallback light-dismiss only where native `closedby="any"` is unsupported
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const isOutsideDialog = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        spotifyDialog.addEventListener("pointerdown", (e) => {
+          pressedOutside = isOutsideDialog(e, spotifyDialog);
+        });
+        spotifyDialog.addEventListener("pointerup", (e) => {
+          if (pressedOutside && isOutsideDialog(e, spotifyDialog)) {
+            spotifyDialog.close();
+          }
+          pressedOutside = false;
+        });
+      }
+
+      spotifyDialog.addEventListener("close", () => {
+        spotifyDialog.returnValue = "";
+      });
+
+      /* -------------------------------------------------------------------
+         5. Golden Pollen Particle System (Visibility-aware for Mobile Battery)
       ------------------------------------------------------------------- */
       const canvas = document.getElementById("pollen-canvas");
       const ctx = canvas.getContext("2d");
@@ -1679,8 +3071,8 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      function spawnPollenBurst(count = 24) {
-        if (prefersReducedMotion) return;
+      function spawnPollenBurst(count = 20) {
+        if (prefersReducedMotion || document.hidden) return;
         resizePollenCanvas();
         const w = canvas.offsetWidth;
         const h = canvas.offsetHeight;
@@ -1688,14 +3080,14 @@
         for (let i = 0; i < count; i++) {
           motes.push({
             x: Math.random() * w,
-            y: h * (0.45 + Math.random() * 0.52),
-            r: 1.4 + Math.random() * 2.8,
-            vx: (Math.random() - 0.5) * 0.45,
-            vy: -(0.35 + Math.random() * 0.85),
+            y: h * (0.48 + Math.random() * 0.48),
+            r: 1.5 + Math.random() * 2.5,
+            vx: (Math.random() - 0.5) * 0.42,
+            vy: -(0.38 + Math.random() * 0.8),
             alpha: 0,
-            maxAlpha: 0.35 + Math.random() * 0.45,
+            maxAlpha: 0.35 + Math.random() * 0.42,
             life: 0,
-            maxLife: 180 + Math.random() * 140,
+            maxLife: 150 + Math.random() * 110,
             hue: Math.random() > 0.35 ? "226, 157, 56" : "200, 90, 50"
           });
         }
@@ -1704,6 +3096,10 @@
       }
 
       function animatePollen() {
+        if (document.hidden) {
+          pollenRaf = null;
+          return;
+        }
         ctx.clearRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
         motes = motes.filter((m) => m.life < m.maxLife);
 
@@ -1713,11 +3109,9 @@
           m.y += m.vy;
 
           const progress = m.life / m.maxLife;
-          if (progress < 0.2) {
-            m.alpha = (progress / 0.2) * m.maxAlpha;
-          } else {
-            m.alpha = (1 - (progress - 0.2) / 0.8) * m.maxAlpha;
-          }
+          m.alpha = progress < 0.2
+            ? (progress / 0.2) * m.maxAlpha
+            : (1 - (progress - 0.2) / 0.8) * m.maxAlpha;
 
           ctx.beginPath();
           ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
@@ -1733,10 +3127,16 @@
         }
       }
 
-      window.addEventListener("resize", resizePollenCanvas);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && motes.length > 0 && !pollenRaf) {
+          animatePollen();
+        }
+      });
+
+      window.addEventListener("resize", resizePollenCanvas, { passive: true });
 
       /* -------------------------------------------------------------------
-         5. Scroll Choreography (Reading Progress, Lenis + GSAP + ScrollTrigger)
+         6. Reading Progress, Active Chapter Observer & Responsive Choreography
       ------------------------------------------------------------------- */
       function updateReadingProgress() {
         const doc = document.documentElement;
@@ -1747,49 +3147,76 @@
 
       window.addEventListener("scroll", updateReadingProgress, { passive: true });
 
+      function initChapterObserver() {
+        const chapterNodes = document.querySelectorAll("[data-chapter]");
+        if (!("IntersectionObserver" in window) || !chapterNodes.length) return;
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const label = entry.target.getAttribute("data-chapter");
+                if (label) chapterIndicatorText.textContent = label;
+              }
+            });
+          },
+          { rootMargin: "-25% 0px -55% 0px", threshold: 0.01 }
+        );
+
+        chapterNodes.forEach((node) => observer.observe(node));
+      }
+
       function initScrollChoreography() {
         updateReadingProgress();
-        if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
-        gsap.registerPlugin(ScrollTrigger);
-
-        if (!prefersReducedMotion && typeof Lenis !== "undefined") {
-          lenisInstance = new Lenis({
-            lerp: 0.09,
-            smoothWheel: true
-          });
-          lenisInstance.on("scroll", () => {
-            ScrollTrigger.update();
-            updateReadingProgress();
-          });
-          gsap.ticker.add((time) => {
-            lenisInstance.raf(time * 1000);
-          });
-          gsap.ticker.lagSmoothing(0);
-        }
+        initChapterObserver();
 
         if (prefersReducedMotion) {
           applyVisionLevel(100, false);
           return;
         }
 
-        // A. Blur-to-Clear Stanzas & Folded Notes
-        document.querySelectorAll(".blur-reveal").forEach((el) => {
-          gsap.set(el, { opacity: 0, y: 22, filter: "blur(6px)" });
-          gsap.to(el, {
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-            duration: 1.05,
+        if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Use gsap.matchMedia: Lenis smooth wheel ONLY on fine-pointer desktop,
+        // keeping native 120Hz touch inertia untouched on mobile phones!
+        const mm = gsap.matchMedia();
+
+        mm.add("(hover: hover) and (pointer: fine)", () => {
+          if (typeof Lenis !== "undefined") {
+            lenisInstance = new Lenis({ lerp: 0.09, smoothWheel: true });
+            lenisInstance.on("scroll", () => {
+              ScrollTrigger.update();
+              updateReadingProgress();
+            });
+            const rafTick = (time) => lenisInstance.raf(time * 1000);
+            gsap.ticker.add(rafTick);
+            gsap.ticker.lagSmoothing(0);
+            return () => {
+              gsap.ticker.remove(rafTick);
+              lenisInstance.destroy();
+              lenisInstance = null;
+            };
+          }
+        });
+
+        // GPU-only subtle text reveals (no expensive mobile filter:blur animation)
+        document.querySelectorAll(".reveal-item").forEach((el) => {
+          gsap.from(el, {
+            opacity: 0,
+            y: 18,
+            duration: 0.85,
             ease: "power3.out",
+            clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: el,
-              start: "top 86%",
+              start: "top 90%",
               once: true
             }
           });
         });
 
-        // B. Continuous Vertical Golden Thread
+        // Continuous Left Margin Golden Thread
         const threadPath = document.getElementById("golden-thread-path");
         if (threadPath) {
           const threadLen = threadPath.getTotalLength();
@@ -1801,12 +3228,12 @@
               trigger: mainEl,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.8
+              scrub: 0.6
             }
           });
         }
 
-        // C. Childhood Intertwining Paths
+        // Childhood Intertwining Paths
         const leftPath = document.getElementById("path-child-left");
         const rightPath = document.getElementById("path-child-right");
         if (leftPath && rightPath) {
@@ -1820,75 +3247,61 @@
             ease: "none",
             scrollTrigger: {
               trigger: "#childhood-paths-wrap",
-              start: "top 80%",
-              end: "bottom 50%",
-              scrub: 0.7
+              start: "top 82%",
+              end: "bottom 52%",
+              scrub: 0.6
             }
           });
         }
 
-        // D. Ambient Sunbeam Intensifies at 20/20 Vision Section
+        // Ambient Sunbeam Warmth at 20/20 Vision
         ScrollTrigger.create({
           trigger: "#vision-box",
           start: "top 75%",
           end: "bottom 25%",
           onEnter: () => {
-            ambientSunbeam.style.setProperty("--beam-y", "50%");
-            ambientSunbeam.style.setProperty("--beam-alpha", "0.24");
+            ambientSunbeam.style.setProperty("--beam-y", "48%");
+            ambientSunbeam.style.setProperty("--beam-alpha", "0.23");
           },
           onLeave: () => {
             ambientSunbeam.style.setProperty("--beam-y", "26%");
             ambientSunbeam.style.setProperty("--beam-alpha", "0.13");
           },
           onEnterBack: () => {
-            ambientSunbeam.style.setProperty("--beam-y", "50%");
-            ambientSunbeam.style.setProperty("--beam-alpha", "0.24");
+            ambientSunbeam.style.setProperty("--beam-y", "48%");
+            ambientSunbeam.style.setProperty("--beam-alpha", "0.23");
           },
           onLeaveBack: () => {
-            ambientSunbeam.style.setProperty("--beam-y", "22%");
+            ambientSunbeam.style.setProperty("--beam-y", "20%");
             ambientSunbeam.style.setProperty("--beam-alpha", "0.13");
           }
-        });
-
-        // E. Polaroid Stage Entrance & Gentle Parallax (tilt stays isolated inside .polaroid-tilt)
-        document.querySelectorAll(".polaroid-stage").forEach((card, idx) => {
-          gsap.set(card, { opacity: 0, y: 34 });
-          gsap.to(card, {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 88%",
-              once: true
-            }
-          });
-
-          gsap.to(card, {
-            yPercent: idx % 2 === 0 ? -4 : 4,
-            ease: "none",
-            scrollTrigger: {
-              trigger: card,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true
-            }
-          });
         });
 
         ScrollTrigger.refresh();
       }
 
       /* -------------------------------------------------------------------
-         6. Ato 0 Unlock Sequence
+         7. Ato 0 Lockscreen Hovering Bee & Unlock Sequence
       ------------------------------------------------------------------- */
+      if (!prefersReducedMotion && typeof gsap !== "undefined") {
+        gsap.to("#lock-bee", {
+          y: -4,
+          rotation: -18,
+          duration: 2.1,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          transformOrigin: "center center"
+        });
+      }
+
       function unlockLetter(withSound) {
         if (withSound) {
           startBackgroundAudio(true);
           sonic.playWarmChime();
         } else {
           sonic.init();
+          setAudioVisualState(false, false);
         }
 
         if (navigator.vibrate) navigator.vibrate(14);
@@ -1896,10 +3309,11 @@
         const finishUnlock = () => {
           lockscreen.hidden = true;
           lockscreen.setAttribute("aria-hidden", "true");
-          document.body.classList.remove("scroll-locked");
           mainEl.removeAttribute("inert");
-          stickyHeader.removeAttribute("inert");
-          stickyHeader.classList.remove("is-hidden");
+          audioDockWrap.removeAttribute("inert");
+          topChrome.classList.remove("is-hidden");
+          audioDockWrap.classList.remove("is-hidden");
+          window.scrollTo({ top: 0, behavior: "instant" });
           initScrollChoreography();
           if (withSound) spawnPollenBurst(16);
         };
@@ -1907,7 +3321,8 @@
         if (!prefersReducedMotion && typeof gsap !== "undefined") {
           gsap.to(lockscreen, {
             clipPath: "inset(0 0 100% 0)",
-            duration: 1.15,
+            opacity: 0.92,
+            duration: 0.95,
             ease: "expo.inOut",
             onComplete: finishUnlock
           });
@@ -1920,19 +3335,31 @@
       btnEnterSilent.addEventListener("click", () => unlockLetter(false));
 
       /* -------------------------------------------------------------------
-         7. Interactive 20/20 Vision Optical Focus Dial & Toggle
+         8. Interactive 20/20 Vision Optical Focus Slider & Toggle
       ------------------------------------------------------------------- */
+      function syncSliderProperties() {
+        visionSlider.style.setProperty("--attr-min", visionSlider.min || "0");
+        visionSlider.style.setProperty("--attr-max", visionSlider.max || "100");
+        visionSlider.style.setProperty("--control-value", visionSlider.value);
+      }
+
       function applyVisionLevel(val, withFeedback = true) {
         const pct = Math.max(0, Math.min(100, Number(val)));
-        const blurPx = ((100 - pct) / 100) * 4.8;
-        const opacityVal = 0.5 + (pct / 100) * 0.5;
-        const brightVal = 0.92 + (pct / 100) * 0.12;
+        const blurPx = ((100 - pct) / 100) * 5.2;
+        const opacityVal = 0.48 + (pct / 100) * 0.52;
+        const brightVal = 0.9 + (pct / 100) * 0.14;
+        const ringDeg = (pct / 100) * 45;
 
         visionBox.style.setProperty("--vision-blur", `${blurPx.toFixed(2)}px`);
         visionBox.style.setProperty("--vision-opacity", opacityVal.toFixed(2));
         visionBox.style.setProperty("--vision-bright", brightVal.toFixed(2));
+        visionReticleRing.style.transform = `rotate(${ringDeg.toFixed(1)}deg)`;
+
         visionSlider.value = String(pct);
-        visionClarityReadout.textContent = pct >= 95 ? "Foco: Perfeito ✦" : `Nitidez: ${pct}%`;
+        visionSlider.setAttribute("aria-valuetext", `${pct} por cento de nitidez`);
+        syncSliderProperties();
+
+        visionClarityReadout.textContent = pct >= 95 ? "Foco: 20/20 ✦" : `Nitidez: ${pct}%`;
 
         const isFocused = pct >= 90;
         const wasFocused = visionBox.classList.contains("is-focused");
@@ -1964,20 +3391,18 @@
       });
 
       /* -------------------------------------------------------------------
-         8. Ato IV Memory Stamp & Persistence
+         9. Ato IV Memory Stamp & Back-to-Top
       ------------------------------------------------------------------- */
       function showSavedStamp(formattedDate) {
         stampTimestampText.textContent = `Guardado com carinho em ${formattedDate}`;
-        stampResult.classList.remove("hidden");
+        stampResult.hidden = false;
         btnSaveLabel.textContent = "Momento guardado ✦";
         btnSaveMoment.setAttribute("aria-pressed", "true");
       }
 
       try {
         const existingStamp = localStorage.getItem(STORAGE_KEY);
-        if (existingStamp) {
-          showSavedStamp(existingStamp);
-        }
+        if (existingStamp) showSavedStamp(existingStamp);
       } catch (_) {}
 
       btnSaveMoment.addEventListener("click", () => {
@@ -1996,18 +3421,27 @@
 
         showSavedStamp(formatted);
         sonic.playWarmChime();
-        spawnPollenBurst(34);
-        if (navigator.vibrate) navigator.vibrate([15, 45, 20]);
+        spawnPollenBurst(30);
+        if (navigator.vibrate) navigator.vibrate([14, 40, 18]);
 
         if (!prefersReducedMotion && typeof gsap !== "undefined") {
           gsap.fromTo(
             stampResult,
-            { opacity: 0, scale: 0.94, y: 12 },
-            { opacity: 1, scale: 1, y: 0, duration: 0.75, ease: "elastic.out(1, 0.55)" }
+            { opacity: 0, scale: 0.94, y: 10 },
+            { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "elastic.out(1, 0.55)" }
           );
         }
       });
-    })();
+
+      btnBackTop.addEventListener("click", () => {
+        sonic.playPaperFlip();
+        if (lenisInstance) {
+          lenisInstance.scrollTo(0);
+        } else {
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+        }
+      });
+    });
   </script>
 </body>
 </html>
