@@ -1,24 +1,17 @@
-# Para Emi — See You Again
+# Sobre Caracóis & Aquarela
 
-Uma carta digital interativa e mobile-first, inspirada visual e musicalmente em **See You Again** (*Flower Boy*, Tyler, The Creator feat. Kali Uchis), feita para acompanhar uma carta física via QR Code.
+Uma experiência poética interativa e mobile-first construída ao redor do poema sobre caracóis, com tela de carregamento coreografada, transição atmosférica do grafite-pó para a aquarela interativa e micro-interações táteis.
 
-## Destaques da experiência mobile
+## Destaques da experiência
 
-- **Carregamento instantâneo (sem build step):** CSS autoral otimizado sem compilador Tailwind em tempo de execução, textura de papel leve em tile estático e áudio sob demanda (`preload="metadata"`).
-- **Dock de áudio na zona do polegar:** controle flutuante inferior respeitando `safe-area-inset-bottom`, barra de progresso da música em tempo real, sussurros da letra e abertura do Spotify em bottom sheet nativo (`<dialog>`).
-- **Lente 20/20 Vision interativa:** foco óptico aproximado no brilho dos olhos (`foto-5-olhos.jpeg`) com controle deslizante nativo acessível e revelação de verso secreto.
-- **Carrossel Polaroid 3D com swipe nativo:** galeria horizontal com `scroll-snap`, indicadores táteis e flip 3D em cada foto para ler as dedicatórias no verso.
-- **Bilhetes dobrados e selo de memória:** abertura fluida com `<details>`/`<summary>`, micro-sons em Web Audio API e salvamento da data no navegador.
+- **Tela de carregamento do caracol:** ilustração em SVG estilo giz deslizando de `00%` a `100%` sobre um rastro sinuoso que muda de grafite para aquarela, com espiral da concha desenhada ao vivo e botão *"Pular"*.
+- **Arco visual em 3 atos:**
+  1. **O nó e o pó:** fio desenhado em forma de nó, versos em *masked line reveal*, partículas de poeira e barquinho de papel navegando com o scroll.
+  2. **Em aquarela:** atmosfera que floresce em manchas suaves de cor e tela interativa de pintura em aquarela com o dedo (*touch-friendly*, paleta de cores e opção de limpar/espalhar).
+  3. **O caracol e você:** pausa contemplativa, caracol ilustrado interativo (`caracol-ilustracao.jpg`) que reage ao toque, revelação em dois tempos de *"...ou em você."* e pausa guiada de respiração (*"Pensar no caracol"*).
+- **Performance mobile-first:** CSS autoral sem build step nem CDN de Tailwind, textura de papel em tile estático, barra de progresso via CSS Scroll-Driven Animations (`animation-timeline: scroll()`) com fallback em JS, micro-sons opcionais via Web Audio API e Lenis ativado apenas em desktop.
 
-## Estrutura
+## Estrutura principal
 
-- `index.html` — Experiência completa com o painel `CARTA_CONFIG` no topo do `<script>` para editar textos, fotos e bilhetes facilmente.
-- `imprimir-qrcode.html` — Folha A4 pronta para impressão e recorte dos QR Codes decorados (3,5 cm, 4,5 cm e 5,5 cm).
-- `see-you-again.mp3` — Áudio de fundo em loop iniciado ao abrir a carta.
-- `foto-1-mesa3.jpeg`, `foto-2-refugio.jpeg`, `foto-3-calmaria.jpeg`, `foto-4-olhar.jpeg`, `foto-5-cumplicidade.jpeg` — Fotografias utilizadas no carrossel de Polaroids 3D.
-- `foto-5-olhos.jpeg` — Recorte dedicado à lente interativa da seção *20/20 Vision*.
-
-## Publicação (Netlify / GitHub Pages)
-
-- **Netlify:** publique diretamente a pasta raiz do projeto (ex.: `https://emyyyy.netlify.app/`).
-- **GitHub Pages:** em **Settings → Pages**, selecione **Deploy from a branch**, branch **`main`**, pasta **`/ (root)`**, e clique em **Save**.
+- `index.html` — Experiência completa com o painel `POEMA_CONFIG` no topo do `<script>` para personalizar frases do preloader, sussurros do caracol, cores ou assinatura opcional.
+- `caracol-ilustracao.jpg` — Ilustração do caracol utilizada no Ato III.
