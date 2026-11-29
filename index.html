@@ -2920,6 +2920,11 @@
         const idx = Math.max(0, Math.min(POEMA_CONFIG.voltasConcha.length - 1, Number(turnIdx)));
         const data = POEMA_CONFIG.voltasConcha[idx];
 
+        try {
+          spiralTotalLen = (spiralActivePath.getTotalLength() || 680) + 4;
+          spiralActivePath.style.strokeDasharray = String(spiralTotalLen);
+        } catch (_) {}
+
         const offset = (1 - data.fracao) * spiralTotalLen;
         spiralActivePath.style.strokeDashoffset = String(offset.toFixed(1));
 
