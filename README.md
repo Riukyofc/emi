@@ -14,4 +14,5 @@ Uma experiência poética interativa e mobile-first construída ao redor do poem
 ## Estrutura principal
 
 - `index.html` — Experiência completa com o painel `POEMA_CONFIG` no topo do `<script>` para personalizar frases do preloader, sussurros do caracol, cores ou assinatura opcional.
+- `musica-fundo.mp3` — Trilha sonora de fundo em loop extraída do áudio enviado.
 - `caracol-ilustracao.jpg` — Ilustração do caracol utilizada no Ato III.
