@@ -30,26 +30,25 @@ body {
 button { cursor: pointer; font: inherit; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
 .frame { max-width: 1344px; margin: auto; padding: 0 clamp(21px, 5.4vw, 75px); }
-.top, .bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.top { min-height: 74px; border-bottom: 1px solid var(--line); }
-.bottom { min-height: 84px; border-top: 1px solid var(--line); color: var(--muted); }
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 82px; border-bottom: 1px solid var(--line);
+}
 .edition { display: flex; align-items: center; gap: 11px; }
 .edition-mark {
   width: 24px; aspect-ratio: 1; display: grid; place-items: center; flex: none;
   background: var(--gold); color: var(--forest-dark); border-radius: 50%; font-size: 13px;
 }
-.edition, .kicker {
+.edition {
   text-transform: uppercase; font-size: .81rem; letter-spacing: .16em; font-weight: 700;
 }
-.top .source { font: italic 1rem var(--serif); color: var(--muted); }
 .hero {
   display: grid; align-items: center; grid-template-columns: .92fr 1.08fr; gap: clamp(14px, 2.6vw, 40px);
-  min-height: clamp(540px, calc(100svh - 158px), 760px); padding: 38px 0;
+  min-height: clamp(520px, calc(100svh - 82px), 850px); padding: 38px 0;
 }
-.kicker { color: var(--gold); margin: 0 0 20px; }
 h1 { font: 400 clamp(5.25rem, 10vw, 10rem)/.72 var(--serif); letter-spacing: -.095em; margin: 0 0 0 -.04em; }
 h1 em { display: block; color: var(--gold); font-weight: 400; line-height: .9; }
-.intro { margin: 24px 0; color: var(--muted); font: clamp(1.15rem, 2.2vw, 1.5rem)/1.36 var(--serif); }
+.intro { max-width: 29ch; margin: 24px 0; color: var(--muted); font: clamp(1.15rem, 2.2vw, 1.5rem)/1.36 var(--serif); text-wrap: balance; }
 .open, .close {
   min-height: 47px; border: 1px solid transparent; font-weight: 700;
   border-radius: 99px; padding: 0 21px; background: var(--gold); color: var(--forest-dark);
@@ -171,18 +170,18 @@ body:has(dialog[open]) { overflow: hidden; }
 dialog :focus-visible { outline-color: #795229; }
 .letter h2 { font: italic 400 clamp(2.6rem, 7vw, 4.75rem)/1 var(--serif); letter-spacing: -.06em; margin: 36px 0 24px; }
 .letter p { font: clamp(1.12rem, 2.5vw, 1.32rem)/1.68 var(--serif); margin: 0 0 1.12em; }
-.letter p:last-of-type { margin-bottom: 0; }
-.letter-end { color: #8c622b; text-align: center; font-size: 1.45rem; margin-top: 28px; }
+.letter p:last-of-type { margin: 1.4em 0 0; color: #68431d; font-size: clamp(1.32rem, 3vw, 1.6rem); font-style: italic; text-wrap: balance; }
+.letter-end { display: flex; justify-content: center; align-items: center; gap: 12px; color: #8c622b; font-size: 1.15rem; margin-top: 32px; }
+.letter-end::before, .letter-end::after { content: ''; width: 48px; height: 1px; background: #c89f62; }
 @media (max-width: 700px) {
-  .top { min-height: 63px; }
-  .bottom { min-height: 68px; }
+  .top { min-height: 72px; }
+  .edition { font-size: .72rem; letter-spacing: .1em; gap: 7px; }
   .hero { grid-template-columns: 1fr; min-height: 0; padding: 35px 0 16px; gap: 12px; }
   h1 { font-size: clamp(4.7rem, 19vw, 7.75rem); }
   .art { width: min(100%, 415px); aspect-ratio: 1.36; }
-  .kicker { margin-bottom: 18px; }
   .intro { margin: 17px 0 19px; }
 }
-@media (max-width: 365px) { .edition { font-size: .72rem; } .top .source { font-size: .9rem; } }
+@media (max-width: 380px) { .edition { max-width: 13ch; } .track strong { font-size: .85rem; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -192,13 +191,16 @@ dialog :focus-visible { outline-color: #795229; }
   <div class="frame">
     <header class="top">
       <div class="edition"><span class="edition-mark" aria-hidden="true">⬢</span> Uma carta digital</div>
-      <div class="source">Kid Abelha · Ao vivo</div>
+      <div class="player">
+        <button class="play" type="button" aria-label="Tocar Nada por Mim"><span aria-hidden="true">▶</span></button>
+        <div class="track"><strong>Nada por Mim</strong><small>Kid Abelha · Ao vivo</small></div>
+        <span class="audio-error" role="status" hidden></span>
+      </div>
     </header>
     <main class="hero">
       <div>
-        <p class="kicker">Ao som de Nada por Mim</p>
-        <h1>Para <em>você.</em></h1>
-        <p class="intro">Sobre o que fica guardado no silêncio.</p>
+        <h1>Para <em>você,</em></h1>
+        <p class="intro">Uma música e o que eu queria te dizer depois dela.</p>
         <button class="open" type="button" aria-haspopup="dialog">Abrir a carta</button>
       </div>
       <div class="art" aria-hidden="true">
@@ -228,13 +230,6 @@ dialog :focus-visible { outline-color: #795229; }
         </div>
       </div>
     </main>
-    <footer class="bottom">
-      <div class="player">
-        <button class="play" type="button" aria-label="Tocar Nada por Mim"><span aria-hidden="true">▶</span></button>
-        <div class="track"><strong>Nada por Mim</strong><small>Kid Abelha</small></div>
-        <span class="audio-error" role="status" hidden></span>
-      </div>
-    </footer>
   </div>
   <dialog aria-labelledby="salutation">
     <article class="letter">
@@ -247,14 +242,18 @@ dialog :focus-visible { outline-color: #795229; }
         <button class="close" type="button" autofocus>Fechar</button>
       </header>
       <h2 id="salutation">Para você,</h2>
-      <p>Escrevo isso sem pressa e sem o peso de uma despedida. Não é um ponto final — é só uma tentativa honesta de colocar em palavras aquilo que às vezes fica guardado no silêncio.</p>
-      <p>Lembrei de <em>"Nada por mim"</em> não pela ideia de desistir, mas por esse lugar de vulnerabilidade em que a gente percebe o quanto sente, mesmo quando o mundo parece seguir num ritmo próprio. A verdade é que, por trás da postura tranquila ou do jeito de levar as coisas, eu também tenho sentimentos que pedem atenção, dias em que o silêncio pesa e uma necessidade muito simples e humana: a de ser amado, escolhido e cuidado de volta.</p>
-      <p>Gostar e estar perto não me torna imune a sentir falta, a esperar um gesto ou a desejar reciprocidade. Eu não quero fazer disso uma cobrança, porque afeto não se impõe — mas quero que você saiba que existe um coração aqui dentro que não é de pedra, que sente de verdade e que também precisa de colo e retorno.</p>
-      <p>Se você ler isso e enxergar um pouco mais do que eu não consigo dizer em voz alta no dia a dia, já valeu a pena escrever. Não é sobre ir embora; é sobre ser visto.</p>
-      <div class="letter-end" aria-hidden="true">⬡</div>
+      <p>Eu podia ter te mandado só a música, com um “ouve essa” e um coração no fim. Mas aí ia ficar por sua conta adivinhar o que eu quis dizer. E eu quero te contar.</p>
+      <p>Ouvindo <em>Nada por Mim</em>, pensei em como é fácil, às vezes, fazer de conta que eu não preciso de nada. Até pra mim é fácil acreditar nisso. Aí o dia acaba e eu percebo que passei uma parte dele torcendo pra você me procurar.</p>
+      <p>Às vezes acontece alguma coisa engraçada e, antes mesmo de eu parar de rir, já estou ensaiando como vou te contar. Acho que essa é uma das minhas partes preferidas de gostar de você.</p>
+      <p>E sabe o que eu queria? De vez em quando, estar do outro lado disso. Receber uma mensagem sua no meio de uma tarde qualquer e descobrir que, por um instante, alguma coisa no mundo fez você pensar em mim.</p>
+      <p>Tenho um pouco de vergonha de admitir o quanto isso me faz falta. Acho que é por isso que, mesmo nos dias em que eu mais preciso de colo, às vezes só consigo dizer que está tudo bem.</p>
+      <p>Eu gosto de você. Gosto de cuidar de você. E também quero me sentir amado, escolhido e cuidado. Ainda estou aprendendo a dizer isso em voz alta, sem achar que estou pedindo demais.</p>
+      <p>Eu quero ficar. Escrevi porque queria que você me conhecesse um pouco melhor, inclusive nessa parte que eu costumo esconder. E, quando você quiser, eu também quero ouvir o que anda guardando aí.</p>
+      <p>Se um dia uma música te fizer lembrar de mim, me manda? Pode ser só com um “ouve essa” e um coração no fim.</p>
+      <div class="letter-end" aria-hidden="true">♥</div>
     </article>
   </dialog>
-  <audio preload="none" src="nada-por-mim.mp3"></audio>
+  <audio preload="auto" src="nada-por-mim.mp3"></audio>
   <script>
     const audio = document.querySelector('audio');
     const dialog = document.querySelector('dialog');
@@ -263,6 +262,8 @@ dialog :focus-visible { outline-color: #795229; }
     const errors = document.querySelectorAll('.audio-error');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let opening = false;
+    let started = false;
+    audio.volume = 0.5;
 
     function updatePlayers() {
       const playing = !audio.paused && !audio.ended;
@@ -279,29 +280,36 @@ dialog :focus-visible { outline-color: #795229; }
       }
     }
 
-    for (const event of ['playing', 'pause', 'ended']) audio.addEventListener(event, updatePlayers);
+    async function playSong(automatic = false) {
+      showAudioError('');
+      try {
+        await audio.play();
+      } catch (error) {
+        if (error.name === 'AbortError' || (automatic && error.name === 'NotAllowedError')) return;
+        showAudioError('Não foi possível tocar a música. Tente novamente.');
+      }
+    }
+
+    // A primeira interação libera o som quando o navegador bloqueia a reprodução inicial.
+    audio.addEventListener('playing', () => { started = true; }, { once: true });
+    for (const event of ['play', 'pause', 'ended']) audio.addEventListener(event, updatePlayers);
     for (const button of players) {
-      button.addEventListener('click', async () => {
-        showAudioError('');
-        if (!audio.paused) {
-          audio.pause();
-          return;
-        }
-        try {
-          await audio.play();
-        } catch (error) {
-          if (error.name !== 'AbortError') showAudioError('Não foi possível reproduzir a música neste navegador.');
-        }
+      button.addEventListener('click', () => {
+        started = true;
+        if (audio.paused) playSong();
+        else audio.pause();
       });
     }
+    playSong(true);
 
     opener.addEventListener('click', () => {
       if (opening || dialog.open) return;
+      if (!started && audio.paused) playSong();
       opening = true;
       document.body.classList.add('opening');
       function showLetter() {
-        dialog.scrollTop = 0;
         dialog.showModal();
+        dialog.scrollTop = 0;
         opening = false;
       }
       if (motion.matches) showLetter();
