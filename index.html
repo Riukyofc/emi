@@ -3,222 +3,219 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14271f">
+  <meta name="theme-color" content="#08281e">
   <title>Para você — Uma carta ao som de Nada por Mim</title>
   <style>
 :root {
-  color-scheme: light;
-  --ink: #26382e;
-  --forest: #1d342a;
-  --forest-dark: #14271f;
-  --gold: #efbd54;
-  --paper: #fcf1d8;
-  --muted: #dccfa9;
-  --line: #f8e9bc46;
+  --ink: #263c30;
+  --night: #08281e;
+  --paper: #fff7e5;
+  --gold: #ffce78;
   --serif: Georgia, 'Times New Roman', serif;
-  --sans: system-ui, -apple-system, sans-serif;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  min-height: 100vh;
   color: var(--paper);
-  font-family: var(--sans);
-  background: radial-gradient(ellipse at 72% 33%, #52614772, transparent 47%),
-    radial-gradient(ellipse at 5% 90%, #34503c, transparent 47%), var(--forest-dark);
+  min-height: 100vh;
+  background: radial-gradient(ellipse 46% 74% at 0 100%, #1c4234, transparent), var(--night);
+  font-family: system-ui, sans-serif;
 }
-button { cursor: pointer; font: inherit; }
+button { cursor: pointer; color: inherit; font: inherit; border: 0; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
-.frame { max-width: 1344px; margin: auto; padding: 0 clamp(21px, 5.4vw, 75px); }
-.top {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  min-height: 82px; border-bottom: 1px solid var(--line);
+.frame { width: min(89%, 1260px); margin: auto; }
+.top, .player, .open, .letter-bar, .wave, .letter-end { display: flex; align-items: center; }
+.top { height: 92px; gap: 24px; }
+.rule { flex: 1; height: 1px; background: linear-gradient(90deg, #efc58038, #efc5808a); }
+.flower { font: 2.1rem var(--serif); color: var(--gold); }
+.player { position: relative; gap: 12px; }
+.play {
+  flex: none; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid #ffd99199; background: #ffd9910c; color: var(--gold); transition: background .25s;
 }
-.edition { display: flex; align-items: center; gap: 11px; }
-.edition-mark {
-  width: 24px; aspect-ratio: 1; display: grid; place-items: center; flex: none;
-  background: var(--gold); color: var(--forest-dark); border-radius: 50%; font-size: 13px;
-}
-.edition {
-  text-transform: uppercase; font-size: .81rem; letter-spacing: .16em; font-weight: 700;
-}
+.play:hover { background: #e1ac4425; }
+.play span { font-size: .92rem; }
+.track { display: grid; gap: 1px; }
+.track strong { font: 1.12rem var(--serif); }
+.track small { font-size: .8rem; color: #e0d5bb; }
+.wave { height: 22px; gap: 3px; margin-left: 6px; }
+.wave i { background: var(--gold); height: 4px; width: 2px; border-radius: 2px; }
+.playing .wave i { height: 100%; animation: beat .8s ease-in-out infinite alternate; }
+.wave i:nth-child(2) { animation-delay: -.42s; }
+.wave i:nth-child(3) { animation-delay: -.76s; }
+.wave i:nth-child(4) { animation-delay: -.28s; }
+.wave i:nth-child(5) { animation-delay: -.58s; }
+@keyframes beat { from { transform: scaleY(.15); } to { transform: scaleY(1); } }
+.audio-error { position: absolute; top: 100%; width: 240px; font-size: .8rem; background: inherit; }
 .hero {
-  display: grid; align-items: center; grid-template-columns: .92fr 1.08fr; gap: clamp(14px, 2.6vw, 40px);
-  min-height: clamp(520px, calc(100svh - 82px), 850px); padding: 38px 0;
+  display: grid; grid-template-columns: .83fr 1.17fr; grid-template-rows: auto auto;
+  column-gap: 2%; row-gap: 29px; align-content: center;
+  min-height: calc(100svh - 92px); padding-bottom: clamp(24px, 6vh, 74px);
 }
-h1 { font: 400 clamp(5.25rem, 10vw, 10rem)/.72 var(--serif); letter-spacing: -.095em; margin: 0 0 0 -.04em; }
-h1 em { display: block; color: var(--gold); font-weight: 400; line-height: .9; }
-.intro { max-width: 29ch; margin: 24px 0; color: var(--muted); font: clamp(1.15rem, 2.2vw, 1.5rem)/1.36 var(--serif); text-wrap: balance; }
-.open, .close {
-  min-height: 47px; border: 1px solid transparent; font-weight: 700;
-  border-radius: 99px; padding: 0 21px; background: var(--gold); color: var(--forest-dark);
-  transition: background .2s, transform .2s;
+.greeting { align-self: end; }
+h1 { font: 400 clamp(6.2rem, 11.5vw, 10.75rem)/.83 var(--serif); letter-spacing: -.079em; margin: 0 0 0 -.04em; }
+h1 em { display: block; color: var(--gold); line-height: .96; }
+.intro { max-width: 26ch; margin: 30px 0 0; color: #ebdfc6; font: clamp(1.24rem, 2vw, 1.6rem)/1.42 var(--serif); text-wrap: balance; }
+.open {
+  background: linear-gradient(115deg,#ffe2a2,#ffc36b); color: #203629; min-height: 54px;
+  padding: 0 27px; border-radius: 60px; gap: 13px; font-weight: 650; justify-self: start; align-self: start;
+  box-shadow: 0 5px 24px #00150966, inset 0 1px #fff4cd; transition: transform .25s, box-shadow .25s;
 }
-.open:hover, .close:hover { background: #ffda85; transform: translateY(-2px); }
-.art { position: relative; isolation: isolate; width: 100%; max-width: 660px; aspect-ratio: 1.12; margin: auto; }
-.honeycomb {
-  position: absolute; inset: 1% 1% 1% 3%; z-index: -1;
-  background: radial-gradient(ellipse, #d5912c42, #c5872a18 50%, transparent 72%);
+.open:hover { transform: translateY(-3px); box-shadow: 0 9px 22px #0003, 0 0 22px #ffcf7e2b; }
+.mail { width: 21px; height: 15px; border: 1.5px solid; border-radius: 3px; position: relative; overflow: hidden; }
+.mail::before { content: ''; position: absolute; width: 14px; height: 14px; left: 50%; bottom: 38%; transform: translateX(-50%) rotate(45deg); border: 1.5px solid; border-radius: 2px; }
+.art {
+  grid-area: 1 / 2 / 3 / 3; width: 100%; max-width: min(78svh, 730px); aspect-ratio: 1; place-self: center;
+  position: relative; isolation: isolate; user-select: none; pointer-events: none;
 }
-.cell {
-  --hex: polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0 50%);
-  position: absolute; left: var(--x); top: var(--y); width: 31%; aspect-ratio: 1.13;
-  clip-path: var(--hex);
-  background: linear-gradient(145deg, #f5ca76b5, #70471caa 51%, #d8a24e9c);
+.garden {
+  display: block; width: 100%; height: 100%; position: absolute; object-fit: contain;
+  mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent),
+              linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+  animation: blossom 1.15s cubic-bezier(.2,.65,.2,1) both;
 }
-.cell::before {
-  content: ''; position: absolute; inset: 3px; clip-path: var(--hex);
-  background: radial-gradient(ellipse at 45% 64%, #6a4a2e, #342f25 93%);
-}
-.cell:nth-child(2n)::before { background: radial-gradient(ellipse at 42% 58%, #bd7837, #533b26 98%); }
-.cell:nth-child(3n) { opacity: .58; }
-.trail {
-  position: absolute; z-index: -1; border: 1px dashed #f1cb7780; border-radius: 50%;
-  transform: rotate(-22deg);
-}
-.trail.one { inset: 8% 1% 21% 5%; clip-path: inset(0 0 0 0); }
-.trail.two { inset: 25% 10% 11% 4%; transform: rotate(24deg); clip-path: inset(0 0 0 23%); }
+@keyframes blossom { from { opacity: 0; transform: rotate(-4deg) scale(.92); } }
 .bee {
-  position: absolute; width: var(--size); aspect-ratio: 1.52; left: var(--left); top: var(--top);
-  z-index: 2; rotate: var(--angle);
-  filter: drop-shadow(0 4px 5px #090e09a0);
-  animation: hover 5s ease-in-out var(--delay) infinite;
+  position: absolute; width: 7.8%; aspect-ratio: 1.68; z-index: 2; filter: drop-shadow(0 3px 3px #00150890);
+  animation: drift 7s ease-in-out infinite;
 }
-.bee::before, .bee::after {
-  content: ''; position: absolute; top: -56%; left: 26%; width: 49%; height: 81%;
-  transform-origin: 50% 100%; border-radius: 72% 66% 49% 43%;
-  border: 1px solid #fdf0b5c9; background: linear-gradient(145deg, #f3e8b3a6, #f1c9753b);
+.scout { top: 29%; left: 26%; rotate: -18deg; }
+.visitor { top: 68%; left: 68%; rotate: 19deg; scale: -.92 .92; animation-delay: -4.2s; animation-duration: 9s; }
+.wanderer { top: 12%; left: 43%; rotate: 22deg; scale: .7; animation-delay: -1.4s; }
+@keyframes drift {
+  0%,100% { transform: translate(-25%, 20%) rotate(-4deg); }
+  25% { transform: translate(43%, -33%) rotate(11deg); }
+  54% { transform: translate(80%, 8%) rotate(-6deg); }
+  78% { transform: translate(18%, -15%) rotate(-12deg); }
 }
-.bee::before { rotate: -34deg; }
-.bee::after { rotate: 40deg; }
+.bee::before,.bee::after {
+  content: ''; position: absolute; left: 37%; bottom: 71%; width: 44%; height: 88%;
+  border: 1px solid #fff0c695; border-radius: 68% 85% 30% 70%; transform-origin: 50% 100%;
+  background: linear-gradient(130deg,#fff7dbdf,#f2d68a55); animation: flutter .15s ease-in-out infinite alternate;
+}
+.bee::before { rotate: -48deg; }
+.bee::after { rotate: 12deg; animation-delay: -.07s; }
+@keyframes flutter { to { transform: rotate(16deg) scaleY(.65); } }
 .bee-body {
-  position: absolute; z-index: 1; inset: 0; border-radius: 51% 51% 47% 53%;
-  background: linear-gradient(153deg, #fce19e38, #31241733),
-    repeating-linear-gradient(91deg, #e8a936 0 21%, #34291d 22% 39%);
-  box-shadow: inset 0 2px 3px #fff0a154;
+  position: absolute; inset: 0 13% 0 0; border-radius: 60% 48% 50% 55%;
+  background: linear-gradient(#ffe8a552,transparent 44%,#8c531e63), repeating-linear-gradient(100deg,#fac253 0 19%,#3f2d1b 20% 39%);
 }
-.bee-body::after { content: ''; position: absolute; right: 6%; top: 28%; width: 12%; aspect-ratio: 1; border-radius: 100%; background: #392e23; }
-@keyframes hover { 50% { translate: 10px -13px; rotate: calc(var(--angle) + 13deg); } }
-.star { position: absolute; color: var(--gold); font-size: clamp(18px, 3vw, 29px); }
-.star.first { left: 7%; top: 32%; }
-.star.last { right: 16%; bottom: 10%; }
+.bee-body::after {
+  content: ''; position: absolute; right: -13%; top: 7%; width: 46%; height: 79%; border-radius: 50%;
+  background: radial-gradient(circle at 66% 35%, #fff5bd 0 6%,transparent 8%),radial-gradient(ellipse at 38% 25%,#654728,#251c15 76%);
+}
+.star { position: absolute; color: #ffda87; font-size: clamp(16px,2vw,28px); animation: twinkle 3.2s ease-in-out infinite; }
+.first { left: 18%; top: 40%; }
+.last { right: 21%; bottom: 37%; animation-delay: -1.7s; }
+@keyframes twinkle { 50% { opacity: .22; transform: scale(.58) rotate(25deg); } }
 .envelope {
-  position: absolute; inset: 40% 17% auto 14%; aspect-ratio: 1.58;
-  rotate: -11deg; perspective: 830px;
-  filter: drop-shadow(0 22px 24px #101510aa);
-  transition: rotate .72s, translate .72s;
+  position: absolute; width: 52%; left: 24%; top: 35%; aspect-ratio: 1.56; rotate: -8deg;
+  pointer-events: auto; cursor: pointer; perspective: 900px; filter: drop-shadow(0 14px 13px #001209ad);
+  transition: rotate .7s, translate .7s, scale .45s;
 }
-.env-base, .env-face, .flap { position: absolute; inset: 0; border-radius: 6px; }
-.env-base { background: #ba8548; }
+@media (hover:hover) { body:not(.opening) .envelope:hover { scale: 1.04; rotate: -5deg; } }
+.env-base,.flap,.env-face { position: absolute; inset: 0; border-radius: 4px; }
+.env-base { background: linear-gradient(#a47239,#e9bb75); }
 .insert {
-  position: absolute; inset: 7% 6% 4%; border-radius: 4px;
-  padding-top: 10%; text-align: center; background: #fff2d2; color: #48503a;
-  font: italic clamp(1.1rem, 3.1vw, 2.5rem) var(--serif);
-  transition: transform .68s .13s cubic-bezier(.2,.7,.2,1);
+  position: absolute; inset: 7% 5% 5%; border-radius: 3px; text-align: center; padding-top: 9%; color: var(--ink);
+  background: var(--paper); font: italic clamp(1.1rem,2.4vw,2.45rem) var(--serif);
+  transition: transform .38s ease-in; z-index: 1;
 }
 .env-face {
-  background: linear-gradient(31deg, #f4d79f 0 49.8%, transparent 50.2%),
-    linear-gradient(-31deg, #eed09e 0 49.8%, #d6ac73 50.2%);
+  background: linear-gradient(32deg,#f6d49d 49.6%,#d9ac6f 50%,transparent 50.4%),
+    linear-gradient(-32deg,#f3d09a 49.6%,#d5a56b 50%,#e6bd82 50.4%);
   clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
 }
 .flap {
-  clip-path: polygon(0 0, 100% 0, 53% 57%, 50% 58.5%, 47% 57%);
-  transform-origin: top; background: linear-gradient(169deg, #fae7b9, #e2be83 88%);
-  transition: transform .62s cubic-bezier(.3,.8,.3,1);
+  background: linear-gradient(160deg,#fff0c8,#edc88f 68%); transform-origin: top;
+  clip-path: polygon(0 0,100% 0,52% 58%,50% 59%,48% 58%);
+  transition: transform .49s .24s, z-index 0s .48s; z-index: 2;
 }
 .seal {
-  position: absolute; top: 46%; left: 50%; translate: -50% 0;
-  display: grid; place-items: center; width: 17%; aspect-ratio: 1; border-radius: 46% 54% 49% 51%;
-  color: #fff0b3; font-size: clamp(1rem, 4vw, 2.25rem);
-  background: radial-gradient(circle, #a76029 42%, #81441e 48%, #d29a50 60%, #9e5729 67%);
-  box-shadow: 0 3px 8px #6840198c;
-  transition: opacity .25s, scale .35s;
+  position: absolute; z-index: 3; top: 46%; left: 50%; translate: -50% 0; display: grid; place-items: center;
+  width: 18%; aspect-ratio: 1; border-radius: 47% 53% 46% 54%; color: #ffda88;
+  font: clamp(1.1rem,2.4vw,2rem) var(--serif); text-shadow: 0 1px 2px #321c0f;
+  background: radial-gradient(circle at 47% 45%, #b9592c 8%, #943e22 50%, #6a2e1e 54%, #db8542 58%, #974b28 68%, #73361e 74%);
+  box-shadow: 0 3px 5px #652f1d77,inset 1px 1px 2px #ffd785;
+  transition: opacity .2s .64s, scale .2s .64s;
 }
-body.opening .flap { transform: rotateX(176deg); }
-body.opening .seal { opacity: 0; scale: .8; }
-body.opening .insert { transform: translateY(-51%); }
-body.opening .envelope { rotate: -5deg; translate: 1% 11%; }
-.player { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.play {
-  width: 44px; height: 44px; padding: 0; display: grid; place-items: center; flex: none;
-  border-radius: 50%; border: 1px solid #efbd549c; color: var(--gold); background: #f1bf4912;
-}
-.play:hover { background: #b182373e; }
-.play span { font-size: .88rem; line-height: 1; }
-.track { display: grid; gap: 2px; }
-.track strong { font-size: .92rem; }
-.track small { font-size: .78rem; color: var(--muted); }
-.audio-error { width: 100%; font-size: .88rem; }
-dialog {
-  color: var(--ink); background: var(--paper); border: 1px solid #b38545; border-radius: 6px; padding: 0;
-  width: min(92%, 745px); max-height: 89vh; max-height: 89dvh;
-  box-shadow: 0 30px 100px #0b1613a8;
-  scrollbar-color: #a47947 var(--paper);
-}
-dialog[open] { animation: arrive .43s cubic-bezier(.2,.7,.2,1) both; }
-dialog::backdrop { background: #101e19d9; backdrop-filter: blur(7px); }
-@keyframes arrive { from { opacity: 0; transform: translateY(23px) scale(.99); } }
+.opening .seal { scale: .6; opacity: 0; transition-delay: 0s; }
+.opening .flap { transform: rotateX(177deg); z-index: 0; transition: transform .52s .13s, z-index 0s .39s; }
+.opening .insert { transform: translateY(-67%); transition: transform .54s .45s cubic-bezier(.2,.7,.25,1); }
+.env-face { z-index: 1; }
+.opening .envelope { rotate: 0deg; translate: 0 16%; }
 body:has(dialog[open]) { overflow: hidden; }
-.letter { padding: 0 clamp(22px, 7vw, 77px) clamp(32px, 6vw, 65px); }
-.letter-bar {
-  position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between;
-  align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid #b99056; background: var(--paper);
+body:has(dialog[open]) .art * { animation-play-state: paused; }
+dialog {
+  width: min(93%,750px); max-height: 90vh; max-height: 90dvh; padding: 0; color: var(--ink);
+  border: 1px solid #c69c60; border-radius: 9px; background: var(--paper); box-shadow: 0 24px 90px #001a12ad;
+  overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #bb9a63 transparent;
 }
-.letter-bar .play { color: #6e4c29; border-color: #ad814d; }
-.letter-bar .track small { color: #685940; }
-.close { min-height: 44px; padding: 0 13px; background: transparent; border-color: #ad814d; }
+dialog::backdrop { background: #021a13ca; backdrop-filter: blur(6px); animation: veil .48s both; }
+dialog.closing::backdrop { opacity: 0; animation: none; transition: opacity .3s; }
+@keyframes veil { from { opacity: 0; } }
 dialog :focus-visible { outline-color: #795229; }
-.letter h2 { font: italic 400 clamp(2.6rem, 7vw, 4.75rem)/1 var(--serif); letter-spacing: -.06em; margin: 36px 0 24px; }
-.letter p { font: clamp(1.12rem, 2.5vw, 1.32rem)/1.68 var(--serif); margin: 0 0 1.12em; }
-.letter p:last-of-type { margin: 1.4em 0 0; color: #68431d; font-size: clamp(1.32rem, 3vw, 1.6rem); font-style: italic; text-wrap: balance; }
-.letter-end { display: flex; justify-content: center; align-items: center; gap: 12px; color: #8c622b; font-size: 1.15rem; margin-top: 32px; }
-.letter-end::before, .letter-end::after { content: ''; width: 48px; height: 1px; background: #c89f62; }
-@media (max-width: 700px) {
-  .top { min-height: 72px; }
-  .edition { font-size: .72rem; letter-spacing: .1em; gap: 7px; }
-  .hero { grid-template-columns: 1fr; min-height: 0; padding: 35px 0 16px; gap: 12px; }
-  h1 { font-size: clamp(4.7rem, 19vw, 7.75rem); }
-  .art { width: min(100%, 415px); aspect-ratio: 1.36; }
-  .intro { margin: 17px 0 19px; }
+.letter { padding: 0 clamp(22px,6vw,78px) clamp(36px,6vw,62px); }
+.letter-bar {
+  position: sticky; top: 0; z-index: 1; justify-content: space-between; gap: 8px; padding: 13px 0;
+  border-bottom: 1px solid #dac398; background: var(--paper);
 }
-@media (max-width: 380px) { .edition { max-width: 13ch; } .track strong { font-size: .85rem; } }
+.letter-bar::after { content: ''; position: absolute; bottom: -1px; width: 100%; height: 2px; background: #af7328; transform-origin: left; transform: scaleX(var(--read,0)); }
+.letter-bar .play { color: #71461c; border-color: #b6905e; }
+.letter-bar .track small { color: #705633; }
+.close { border-radius: 50px; border: 1px solid #b6905e; background: transparent; min-height: 44px; padding: 0 16px; }
+.close:hover { background: #f5e6c5; }
+.letter h2 { font: italic 400 clamp(2.75rem,6.4vw,4.6rem)/1 var(--serif); letter-spacing: -.06em; margin: 38px 0 27px; }
+.letter p { font: clamp(1.15rem,2vw,1.35rem)/1.64 var(--serif); margin: 0 0 1.1em; text-wrap: pretty; }
+.letter .promise, .letter p:last-of-type { color: #784516; font-style: italic; text-wrap: balance; }
+.letter .promise { font-size: clamp(1.5rem,3.1vw,2rem); line-height: 1.32; margin: 1.15em 0; }
+.letter p:last-of-type { font-size: clamp(1.28rem,2.4vw,1.55rem); margin: 1.4em 0 0; }
+.letter-end { justify-content: center; gap: 12px; color: #a96823; font-size: 1.15rem; margin-top: 30px; }
+.letter-end::before,.letter-end::after { content: ''; height: 1px; width: 54px; background: #c89f62; }
+@media (max-width: 720px) {
+  body { background: var(--night); }
+  .top { height: 75px; gap: 14px; }
+  .hero { grid-template-columns: 1fr; grid-template-rows: auto auto auto; min-height: calc(100svh - 75px); gap: 16px; text-align: center; padding: 22px 0 36px; }
+  .art { grid-area: 2 / 1; width: min(100%,48svh,435px); }
+  h1 { font-size: clamp(3.35rem,17.5vw,6.6rem); line-height: 1; }
+  h1 em { display: inline; }
+  .intro { font-size: 1.18rem; margin: 13px auto 0; }
+  .open { justify-self: center; }
+  .letter-bar { padding: 10px 0; }
+  .letter-bar .track strong { font-size: 1rem; }
+  .letter-bar .player { gap: 8px; }
+  .letter h2 { margin: 28px 0 22px; }
+  .close { font-size: .9rem; padding: 0 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *,*::before,*::after,dialog::backdrop { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
 <body>
   <div class="frame">
     <header class="top">
-      <div class="edition"><span class="edition-mark" aria-hidden="true">⬢</span> Uma carta digital</div>
       <div class="player">
         <button class="play" type="button" aria-label="Tocar Nada por Mim"><span aria-hidden="true">▶</span></button>
         <div class="track"><strong>Nada por Mim</strong><small>Kid Abelha · Ao vivo</small></div>
+        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         <span class="audio-error" role="status" hidden></span>
       </div>
+      <div class="rule" aria-hidden="true"></div>
+      <span class="flower" aria-hidden="true">❧</span>
     </header>
     <main class="hero">
-      <div>
+      <div class="greeting">
         <h1>Para <em>você,</em></h1>
-        <p class="intro">Uma música e o que eu queria te dizer depois dela.</p>
-        <button class="open" type="button" aria-haspopup="dialog">Abrir a carta</button>
+        <p class="intro">Tem coisas que eu consigo dizer melhor por escrito.</p>
       </div>
+      <button class="open" type="button" aria-haspopup="dialog"><span class="mail" aria-hidden="true"></span>Abrir a carta</button>
       <div class="art" aria-hidden="true">
-        <div class="honeycomb">
-          <i class="cell" style="--x:19%;--y:9%"></i>
-          <i class="cell" style="--x:42%;--y:23%"></i>
-          <i class="cell" style="--x:65%;--y:9%"></i>
-          <i class="cell" style="--x:19%;--y:37%"></i>
-          <i class="cell" style="--x:42%;--y:51%"></i>
-          <i class="cell" style="--x:65%;--y:37%"></i>
-          <i class="cell" style="--x:19%;--y:65%"></i>
-          <i class="cell" style="--x:65%;--y:65%"></i>
-        </div>
-        <i class="trail one"></i>
-        <i class="trail two"></i>
-        <i class="bee" style="--left:11%;--top:22%;--size:10%;--angle:-19deg;--delay:-1s"><b class="bee-body"></b></i>
-        <i class="bee" style="--left:76%;--top:19%;--size:12%;--angle:19deg;--delay:-2.6s"><b class="bee-body"></b></i>
-        <i class="bee" style="--left:81%;--top:70%;--size:8%;--angle:-34deg;--delay:-3.4s"><b class="bee-body"></b></i>
+        <img class="garden" src="jardim.png" alt="" fetchpriority="high">
+        <i class="bee scout"><b class="bee-body"></b></i>
+        <i class="bee visitor"><b class="bee-body"></b></i>
+        <i class="bee wanderer"><b class="bee-body"></b></i>
         <span class="star first">✧</span>
         <span class="star last">✦</span>
         <div class="envelope">
@@ -243,12 +240,14 @@ dialog :focus-visible { outline-color: #795229; }
       </header>
       <h2 id="salutation">Para você,</h2>
       <p>Eu podia ter te mandado só a música, com um “ouve essa” e um coração no fim. Mas aí ia ficar por sua conta adivinhar o que eu quis dizer. E eu quero te contar.</p>
-      <p>Ouvindo <em>Nada por Mim</em>, pensei em como é fácil, às vezes, fazer de conta que eu não preciso de nada. Até pra mim é fácil acreditar nisso. Aí o dia acaba e eu percebo que passei uma parte dele torcendo pra você me procurar.</p>
+      <p>Ouvindo <em>Nada por Mim</em>, pensei nas vezes em que eu digo que está tudo bem porque é mais fácil do que admitir que estou com medo. Hoje eu queria tentar fazer diferente.</p>
       <p>Às vezes acontece alguma coisa engraçada e, antes mesmo de eu parar de rir, já estou ensaiando como vou te contar. Acho que essa é uma das minhas partes preferidas de gostar de você.</p>
       <p>E sabe o que eu queria? De vez em quando, estar do outro lado disso. Receber uma mensagem sua no meio de uma tarde qualquer e descobrir que, por um instante, alguma coisa no mundo fez você pensar em mim.</p>
-      <p>Tenho um pouco de vergonha de admitir o quanto isso me faz falta. Acho que é por isso que, mesmo nos dias em que eu mais preciso de colo, às vezes só consigo dizer que está tudo bem.</p>
-      <p>Eu gosto de você. Gosto de cuidar de você. E também quero me sentir amado, escolhido e cuidado. Ainda estou aprendendo a dizer isso em voz alta, sem achar que estou pedindo demais.</p>
-      <p>Eu quero ficar. Escrevi porque queria que você me conhecesse um pouco melhor, inclusive nessa parte que eu costumo esconder. E, quando você quiser, eu também quero ouvir o que anda guardando aí.</p>
+      <p>Tem uma parte mais difícil de te contar. O que aconteceu abalou a minha confiança. Eu te perdoei de verdade e, mesmo assim, tem dias em que a lembrança volta e eu fico com medo de me machucar outra vez. Aos poucos, estou entendendo que posso ter perdoado e ainda precisar de tempo pra voltar a confiar.</p>
+      <p>Às vezes, quando sinto sua falta, acabo me perguntando se você gosta mesmo de mim. Dá um aperto escrever isso. Tenho medo da resposta e, ao mesmo tempo, quero muito saber o que você sente, do seu jeito, com as suas palavras.</p>
+      <p class="promise">Eu quero ficar. Quero continuar tentando com você.</p>
+      <p>Pra mim, voltar a confiar começa nas coisas pequenas. É poder falar do que doeu e sentir que você me escutou. É ver, no dia seguinte, que aquilo que a gente conversou fez diferença. Da minha parte, quero aprender a te dizer quando alguma coisa me machuca, em vez de me fechar e esperar que você perceba.</p>
+      <p>Gosto de cuidar de você. Também preciso de colo, de carinho e de me sentir escolhido. Queria saber se você tem vontade de tentar comigo e como a gente pode cuidar melhor um do outro.</p>
       <p>Se um dia uma música te fizer lembrar de mim, me manda? Pode ser só com um “ouve essa” e um coração no fim.</p>
       <div class="letter-end" aria-hidden="true">♥</div>
     </article>
@@ -258,15 +257,19 @@ dialog :focus-visible { outline-color: #795229; }
     const audio = document.querySelector('audio');
     const dialog = document.querySelector('dialog');
     const opener = document.querySelector('.open');
+    const envelope = document.querySelector('.envelope');
+    const insert = document.querySelector('.insert');
     const players = document.querySelectorAll('.play');
     const errors = document.querySelectorAll('.audio-error');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let opening = false;
+    let transitioning = false;
+    let focusBeforeOpening;
     let started = false;
     audio.volume = 0.5;
 
     function updatePlayers() {
       const playing = !audio.paused && !audio.ended;
+      document.body.classList.toggle('playing', playing);
       for (const button of players) {
         button.setAttribute('aria-label', playing ? 'Pausar Nada por Mim' : 'Tocar Nada por Mim');
         button.firstElementChild.textContent = playing ? 'Ⅱ' : '▶';
@@ -302,23 +305,63 @@ dialog :focus-visible { outline-color: #795229; }
     }
     playSong(true);
 
-    opener.addEventListener('click', () => {
-      if (opening || dialog.open) return;
+    function animatePaper(closing) {
+      const paper = insert.getBoundingClientRect();
+      const page = dialog.getBoundingClientRect();
+      const x = paper.left + paper.width / 2 - page.left - page.width / 2;
+      const y = paper.top + paper.height / 2 - page.top - page.height / 2;
+      return dialog.animate([
+        { transform: `translate(${x}px,${y}px) scale(${paper.width / page.width},${paper.height / page.height})`, opacity: 0 },
+        { transform: 'none', opacity: 1 }
+      ], {
+        duration: closing ? 320 : 550,
+        direction: closing ? 'reverse' : 'normal',
+        easing: 'cubic-bezier(.23,.74,.2,1)'
+      }).finished;
+    }
+
+    function updateProgress() {
+      const distance = dialog.scrollHeight - dialog.clientHeight;
+      const progress = distance > 0 ? dialog.scrollTop / distance : 1;
+      dialog.style.setProperty('--read', Math.min(1, Math.max(0, progress)));
+    }
+
+    async function openLetter() {
+      if (transitioning || dialog.open) return;
       if (!started && audio.paused) playSong();
-      opening = true;
+      transitioning = true;
+      focusBeforeOpening = document.activeElement;
       document.body.classList.add('opening');
-      function showLetter() {
-        dialog.showModal();
-        dialog.scrollTop = 0;
-        opening = false;
+      if (!motion.matches) {
+        await Promise.allSettled(insert.getAnimations().map(animation => animation.finished));
       }
-      if (motion.matches) showLetter();
-      else setTimeout(showLetter, 790);
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      updateProgress();
+      if (!motion.matches) await animatePaper(false);
+      transitioning = false;
+    }
+
+    async function closeLetter() {
+      if (dialog.classList.contains('closing')) return;
+      dialog.classList.add('closing');
+      if (!motion.matches && !transitioning) await animatePaper(true);
+      dialog.close();
+    }
+
+    opener.addEventListener('click', openLetter);
+    envelope.addEventListener('click', openLetter);
+    dialog.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', () => { if (dialog.open) updateProgress(); });
+    document.querySelector('.close').addEventListener('click', closeLetter);
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeLetter();
     });
-    document.querySelector('.close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
+      dialog.classList.remove('closing');
       document.body.classList.remove('opening');
-      opener.focus({ preventScroll: true });
+      if (focusBeforeOpening === opener) opener.focus({ preventScroll: true });
     });
   </script>
 </body>
